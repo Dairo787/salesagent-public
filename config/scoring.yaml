@@ -1,0 +1,28 @@
+# Lead scoring. Change weights freely; every score records which version produced it.
+version: 1
+qualify_threshold: 55        # score needed to become "qualified"
+
+weights:
+  no_website: 25             # no website anywhere (Instagram only)
+  link_in_bio_only: 20       # only a Linktree-style page
+  free_builder_site: 12      # weak website on a free builder
+  dm_booking: 15             # "DM to book" or similar
+  no_booking_platform: 10    # no Fresha/Booksy/etc. link found
+  active_14d: 10             # posted in the last 14 days
+  active_30d: 5              # posted in the last 30 days (if not 14)
+  content_depth: 15          # enough photos for a convincing site
+  content_some: 7            # some photos, but fewer
+  engagement_ok: 10          # likes/comments look like real customers
+  category_match: 10         # matches a target category
+  contact_available: 5       # phone or address known
+
+thresholds:
+  min_posts: 6               # fewer posts: rejected
+  inactive_days: 90          # no post in this many days: rejected
+  min_followers: 100
+  max_followers: 100000      # bigger accounts usually have agencies or chains
+  engagement_min: 0.004      # (avg likes + comments) / followers
+  engagement_max: 0.30
+  content_depth_images: 12
+  content_some_images: 6
+  chain_min_locations: 3     # same name in this many cities: treated as a chain

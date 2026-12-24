@@ -1,0 +1,16 @@
+name = "demos"
+main = "src/index.js"
+compatibility_date = "2026-12-01"
+workers_dev = false  # served only on the domain below
+
+[[r2_buckets]]
+binding = "DEMOS"
+bucket_name = "demos"
+
+# The domain must be on this Cloudflare account before the Worker deploys.
+routes = [{ pattern = "salonside.dk", custom_domain = true }]
+
+# Booking emails to salon owners (free plan: only to addresses verified under Email Routing > Destination addresses).
+[[send_email]]
+name = "EMAIL"
+allowed_sender_addresses = ["booking@salonside.dk"]

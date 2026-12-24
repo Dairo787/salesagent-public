@@ -1,0 +1,26 @@
+{
+  "_note": "Sentences for sites built without AI. Only facts fill the {slots}; a sentence whose slot is empty is skipped.",
+  "noun": {
+    "nails": "a nail studio",
+    "lashes_brows": "a lash and brow studio",
+    "hair": "a hair salon",
+    "barber": "a barbershop",
+    "beauty": "a beauty salon",
+    "generic": "a salon"
+  },
+  "and": "and",
+  "lead": [
+    "{name} is {noun} in {city}.",
+    "{name} is {noun} based in {city}.",
+    "Welcome to {name}, {noun} in {city}."
+  ],
+  "services": [
+    "Book {services}.",
+    "We offer {services}.",
+    "Come in for {services}."
+  ],
+  "rating": [
+    "{count} Google reviews give an average of {rating} out of 5.",
+    "On Google, {count} clients rate us {rating} out of 5 on average."
+  ]
+}

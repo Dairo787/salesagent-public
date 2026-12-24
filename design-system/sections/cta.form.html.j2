@@ -1,0 +1,37 @@
+{% import "_macros.html.j2" as m with context %}
+{% set preview = spec.mode == "demo" or not spec.booking_endpoint %}
+<section class="cta cta--form" id="book" data-tone="{{ s.props.tone }}">
+  <div class="wrap cta__in">
+    <div class="cta__lead" data-reveal>
+      <h2 class="cta__title display">{{ t("cta.title") }}</h2>
+      <p class="cta__text">{{ t("form.intro", name=b.name) }}</p>
+      {% if spec.alt_action %}
+      <p class="cta__alt">{{ t("form.or") }}<br><a class="link" href="{{ spec.alt_action.href }}" rel="noopener">{{ t("book." ~ spec.alt_action.kind) }}{{ m.arrow() }}</a></p>
+      {% endif %}
+    </div>
+    <form class="book" data-reveal method="post"{% if preview %} data-preview onsubmit="return false"{% else %} action="{{ spec.booking_endpoint }}"{% endif %} data-hours="{{ spec.hours|open_hours }}" data-closed="{{ t('form.closed') }}" data-sent="{{ t('form.sent', name=b.name) }}" data-preview-sent="{{ t('form.demo_sent') }}" data-error="{{ t('form.error') }}">
+      {% if spec.services %}
+      <label class="field field--select field--wide"><span class="label">{{ t("form.service") }}</span>
+        <select name="service">
+          <option value="">{{ t("form.service_any") }}</option>
+          {% for sv in spec.services %}<option>{{ sv.name }}</option>{% endfor %}
+        </select>
+      </label>
+      {% endif %}
+      <label class="field"><span class="label">{{ t("form.date") }}</span><input type="date" name="date" required></label>
+      <label class="field field--select"><span class="label">{{ t("form.time") }}</span>
+        <select name="time" required>
+          <option>{{ t("form.morning") }}</option>
+          <option>{{ t("form.afternoon") }}</option>
+          <option>{{ t("form.evening") }}</option>
+        </select>
+      </label>
+      <label class="field"><span class="label">{{ t("form.name") }}</span><input type="text" name="name" autocomplete="name" required></label>
+      <label class="field"><span class="label">{{ t("form.phone") }}</span><input type="tel" name="phone" autocomplete="tel" inputmode="tel" required></label>
+      <label class="field field--wide"><span class="label">{{ t("form.note") }}</span><textarea name="note" rows="2"></textarea></label>
+      <input class="book__trap" type="text" name="company" tabindex="-1" autocomplete="off" aria-hidden="true">
+      <button class="btn field--wide" type="submit">{{ t("form.submit") }}{{ m.arrow() }}</button>
+      <div class="book__msg field--wide" role="status" hidden></div>
+    </form>
+  </div>
+</section>

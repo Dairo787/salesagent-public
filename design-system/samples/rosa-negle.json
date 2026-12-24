@@ -1,0 +1,211 @@
+{
+  "sample": true,
+  "business": {
+    "name": "Rosa Negle",
+    "handle": "rosanegle.example",
+    "industry": "nails",
+    "lang": "da",
+    "city": "Odense",
+    "address": "Eksempelstræde 3, 5000 Odense C",
+    "phone": "+45 12 34 56 78",
+    "founded": "2021"
+  },
+  "texts": {
+    "tagline": "Negle, der holder, og former, der passer til dig.",
+    "intro": "Rosa Negle er et lille neglestudie midt i Odense. Her bliver hvert sæt formet i hånden, og der er tid til at gøre det ordentligt.\n\nKom forbi til en kop te og en snak om, hvad der passer til dine hænder.",
+    "about": "Studiet åbnede i 2021 med én stol og en klar idé: færre kunder om dagen og mere tid til hver. Vi arbejder kun med produkter, der er skånsomme for den naturlige negl.\n\nNye tider bliver lagt ud hver søndag aften."
+  },
+  "services": [
+    {
+      "name": "Klassisk manicure",
+      "price": "300 kr.",
+      "duration": "40 min",
+      "description": "Form, neglebånd og lak.",
+      "group": "Manicure"
+    },
+    {
+      "name": "Gelélak",
+      "price": "420 kr.",
+      "duration": "60 min",
+      "description": "Holdbar farve med høj glans.",
+      "group": "Manicure"
+    },
+    {
+      "name": "BIAB",
+      "price": "520 kr.",
+      "duration": "75 min",
+      "description": "Styrke til den naturlige negl.",
+      "group": "Manicure"
+    },
+    {
+      "name": "Forlængelse med gelé",
+      "price": "720 kr.",
+      "duration": "120 min",
+      "description": "",
+      "group": "Forlængelser"
+    },
+    {
+      "name": "Opfyldning",
+      "price": "480 kr.",
+      "duration": "75 min",
+      "description": "",
+      "group": "Forlængelser"
+    },
+    {
+      "name": "Negledekoration",
+      "price": "fra 40 kr.",
+      "duration": "",
+      "description": "Pris pr. negl.",
+      "group": "Tilvalg"
+    },
+    {
+      "name": "Aftagning",
+      "price": "120 kr.",
+      "duration": "25 min",
+      "description": "",
+      "group": "Tilvalg"
+    }
+  ],
+  "images": [
+    {
+      "id": "b1",
+      "src": "https://images.unsplash.com/photo-1757689314932-bec6e9c39e51?auto=format&fit=max&q=72&w=1600",
+      "src_template": "https://images.unsplash.com/photo-1757689314932-bec6e9c39e51?auto=format&fit=max&q=72&w={w}",
+      "w": 2400,
+      "h": 3582,
+      "alt": "To hænder med nylavede negle",
+      "focal": [
+        0.5,
+        0.5
+      ],
+      "quality": 0.9,
+      "kind": "work",
+      "source": "Unsplash (free licence)"
+    },
+    {
+      "id": "b3",
+      "src": "https://images.unsplash.com/photo-1769687209448-025548dfca8b?auto=format&fit=max&q=72&w=1600",
+      "src_template": "https://images.unsplash.com/photo-1769687209448-025548dfca8b?auto=format&fit=max&q=72&w={w}",
+      "w": 2400,
+      "h": 3582,
+      "alt": "Lyserøde negle med glimmer",
+      "focal": [
+        0.5,
+        0.5
+      ],
+      "quality": 0.85,
+      "kind": "work",
+      "source": "Unsplash (free licence)"
+    },
+    {
+      "id": "b7",
+      "src": "https://images.unsplash.com/photo-1758178309407-6562d1687b01?auto=format&fit=max&q=72&w=1600",
+      "src_template": "https://images.unsplash.com/photo-1758178309407-6562d1687b01?auto=format&fit=max&q=72&w={w}",
+      "w": 2400,
+      "h": 3582,
+      "alt": "Mørke negle helt tæt på",
+      "focal": [
+        0.5,
+        0.5
+      ],
+      "quality": 0.85,
+      "kind": "work",
+      "source": "Unsplash (free licence)"
+    },
+    {
+      "id": "a7",
+      "src": "https://images.unsplash.com/photo-1690749138086-7422f71dc159?auto=format&fit=max&q=72&w=1600",
+      "src_template": "https://images.unsplash.com/photo-1690749138086-7422f71dc159?auto=format&fit=max&q=72&w={w}",
+      "w": 2400,
+      "h": 4286,
+      "alt": "Hånd med neglelak i lyse toner",
+      "focal": [
+        0.5,
+        0.5
+      ],
+      "quality": 0.8,
+      "kind": "work",
+      "source": "Unsplash (free licence)"
+    },
+    {
+      "id": "b5",
+      "src": "https://images.unsplash.com/photo-1630843599725-32ead7671867?auto=format&fit=max&q=72&w=1600",
+      "src_template": "https://images.unsplash.com/photo-1630843599725-32ead7671867?auto=format&fit=max&q=72&w={w}",
+      "w": 2400,
+      "h": 1600,
+      "alt": "Naturlig manicure på hvid baggrund",
+      "focal": [
+        0.5,
+        0.5
+      ],
+      "quality": 0.8,
+      "kind": "work",
+      "source": "Unsplash (free licence)"
+    },
+    {
+      "id": "a4",
+      "src": "https://images.unsplash.com/photo-1619607146034-5a05296c8f9a?auto=format&fit=max&q=72&w=1600",
+      "src_template": "https://images.unsplash.com/photo-1619607146034-5a05296c8f9a?auto=format&fit=max&q=72&w={w}",
+      "w": 2400,
+      "h": 3582,
+      "alt": "Hylder med neglelak",
+      "focal": [
+        0.5,
+        0.5
+      ],
+      "quality": 0.75,
+      "kind": "interior",
+      "source": "Unsplash (free licence)"
+    },
+    {
+      "id": "a2",
+      "src": "https://images.unsplash.com/photo-1775500835259-d3b3f6d6e2f2?auto=format&fit=max&q=72&w=1600",
+      "src_template": "https://images.unsplash.com/photo-1775500835259-d3b3f6d6e2f2?auto=format&fit=max&q=72&w={w}",
+      "w": 2400,
+      "h": 1589,
+      "alt": "Manicureredskaber på et håndklæde",
+      "focal": [
+        0.5,
+        0.5
+      ],
+      "quality": 0.7,
+      "kind": "detail",
+      "source": "Unsplash (free licence)"
+    }
+  ],
+  "hours": [
+    {
+      "day": "mon",
+      "closed": true
+    },
+    {
+      "day": "tue",
+      "open": "10:00",
+      "close": "17:30"
+    },
+    {
+      "day": "wed",
+      "open": "10:00",
+      "close": "17:30"
+    },
+    {
+      "day": "thu",
+      "open": "10:00",
+      "close": "17:30"
+    },
+    {
+      "day": "fri",
+      "open": "10:00",
+      "close": "17:30"
+    },
+    {
+      "day": "sat",
+      "open": "10:00",
+      "close": "14:00"
+    },
+    {
+      "day": "sun",
+      "closed": true
+    }
+  ]
+}

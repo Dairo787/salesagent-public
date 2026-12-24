@@ -1,0 +1,36 @@
+{
+  "weights": {
+    "palette": {
+      "paper": 3,
+      "blush": 3,
+      "porcelain": 2,
+      "sage": 2,
+      "noir": 1,
+      "midnight": 0
+    },
+    "voice": {
+      "couture": 3,
+      "editorial": 3,
+      "salon": 3,
+      "modern": 2,
+      "press": 0
+    },
+    "shape": {
+      "arch": 3,
+      "soft": 3,
+      "sharp": 2
+    }
+  },
+  "vocab": {
+    "en": {
+      "category": "Nail studio",
+      "services.title": "Treatments",
+      "gallery.title": "Recent work"
+    },
+    "da": {
+      "category": "Neglestudie",
+      "services.title": "Behandlinger",
+      "gallery.title": "Seneste arbejde"
+    }
+  }
+}

@@ -1,0 +1,293 @@
+{
+  "sample": true,
+  "business": {
+    "name": "Maison Ondine",
+    "handle": "maisonondine.example",
+    "industry": "nails",
+    "lang": "en",
+    "city": "Copenhagen",
+    "address": "Eksempelgade 12, 1100 København K",
+    "email": "hello@maisonondine.example",
+    "founded": "2019",
+    "rating": "4.9",
+    "rating_count": "128",
+    "rating_source": "Google"
+  },
+  "texts": {
+    "tagline": "Quiet luxury for your hands.",
+    "intro": "A small, appointment-only nail studio in the middle of Copenhagen. Gel, BIAB and hand-painted nail art, done slowly and done properly.\n\nOne guest at a time, good coffee and no rush.",
+    "about": "Maison Ondine opened in 2019 as a one-chair studio and has stayed small on purpose. Every set is shaped by hand and finished with products chosen for the health of the natural nail.\n\nBookings open on the first of each month."
+  },
+  "services": [
+    {
+      "name": "Classic manicure",
+      "price": "350 kr.",
+      "duration": "45 min",
+      "description": "Shape, cuticle care and polish.",
+      "group": "Manicure"
+    },
+    {
+      "name": "Gel manicure",
+      "price": "495 kr.",
+      "duration": "60 min",
+      "description": "Long-wear colour with a high-gloss finish.",
+      "group": "Manicure"
+    },
+    {
+      "name": "BIAB overlay",
+      "price": "595 kr.",
+      "duration": "75 min",
+      "description": "Builder gel for strength and natural growth.",
+      "group": "Manicure"
+    },
+    {
+      "name": "Gel extensions",
+      "price": "795 kr.",
+      "duration": "120 min",
+      "description": "Sculpted length in the shape you choose.",
+      "group": "Extensions"
+    },
+    {
+      "name": "Refill",
+      "price": "545 kr.",
+      "duration": "75 min",
+      "description": "",
+      "group": "Extensions"
+    },
+    {
+      "name": "Hand-painted nail art",
+      "price": "from 50 kr.",
+      "duration": "",
+      "description": "Priced per nail.",
+      "group": "Extras"
+    },
+    {
+      "name": "French finish",
+      "price": "75 kr.",
+      "duration": "",
+      "description": "",
+      "group": "Extras"
+    },
+    {
+      "name": "Removal",
+      "price": "150 kr.",
+      "duration": "30 min",
+      "description": "",
+      "group": "Extras"
+    }
+  ],
+  "images": [
+    {
+      "id": "a1",
+      "src": "https://images.unsplash.com/photo-1632345031435-8727f6897d53?auto=format&fit=max&q=72&w=1600",
+      "src_template": "https://images.unsplash.com/photo-1632345031435-8727f6897d53?auto=format&fit=max&q=72&w={w}",
+      "w": 2400,
+      "h": 1600,
+      "alt": "A manicure in progress at the studio table",
+      "focal": [
+        0.5,
+        0.45
+      ],
+      "quality": 0.9,
+      "kind": "interior",
+      "source": "Unsplash (free licence)"
+    },
+    {
+      "id": "a3",
+      "src": "https://images.unsplash.com/photo-1610992015762-45dca7fa3a85?auto=format&fit=max&q=72&w=1600",
+      "src_template": "https://images.unsplash.com/photo-1610992015762-45dca7fa3a85?auto=format&fit=max&q=72&w={w}",
+      "w": 2400,
+      "h": 3810,
+      "alt": "Soft pink manicure",
+      "focal": [
+        0.5,
+        0.5
+      ],
+      "quality": 0.9,
+      "kind": "work",
+      "source": "Unsplash (free licence)"
+    },
+    {
+      "id": "a5",
+      "src": "https://images.unsplash.com/photo-1604654894610-df63bc536371?auto=format&fit=max&q=72&w=1600",
+      "src_template": "https://images.unsplash.com/photo-1604654894610-df63bc536371?auto=format&fit=max&q=72&w={w}",
+      "w": 2400,
+      "h": 3582,
+      "alt": "Dark tortoiseshell nail set",
+      "focal": [
+        0.5,
+        0.5
+      ],
+      "quality": 0.85,
+      "kind": "work",
+      "source": "Unsplash (free licence)"
+    },
+    {
+      "id": "a9",
+      "src": "https://images.unsplash.com/photo-1772322586785-3a34772cbc61?auto=format&fit=max&q=72&w=1600",
+      "src_template": "https://images.unsplash.com/photo-1772322586785-3a34772cbc61?auto=format&fit=max&q=72&w={w}",
+      "w": 2400,
+      "h": 4286,
+      "alt": "Pale lilac almond nails",
+      "focal": [
+        0.5,
+        0.5
+      ],
+      "quality": 0.8,
+      "kind": "work",
+      "source": "Unsplash (free licence)"
+    },
+    {
+      "id": "a10",
+      "src": "https://images.unsplash.com/photo-1772322586754-34c9e6f5be6f?auto=format&fit=max&q=72&w=1600",
+      "src_template": "https://images.unsplash.com/photo-1772322586754-34c9e6f5be6f?auto=format&fit=max&q=72&w={w}",
+      "w": 2400,
+      "h": 4286,
+      "alt": "Milky white manicure",
+      "focal": [
+        0.5,
+        0.5
+      ],
+      "quality": 0.8,
+      "kind": "work",
+      "source": "Unsplash (free licence)"
+    },
+    {
+      "id": "b2",
+      "src": "https://images.unsplash.com/photo-1777287216954-2b4b22bb6bf2?auto=format&fit=max&q=72&w=1600",
+      "src_template": "https://images.unsplash.com/photo-1777287216954-2b4b22bb6bf2?auto=format&fit=max&q=72&w={w}",
+      "w": 2400,
+      "h": 2927,
+      "alt": "Chrome nail art detail",
+      "focal": [
+        0.5,
+        0.5
+      ],
+      "quality": 0.8,
+      "kind": "work",
+      "source": "Unsplash (free licence)"
+    },
+    {
+      "id": "b4",
+      "src": "https://images.unsplash.com/photo-1607779097040-26e80aa78e66?auto=format&fit=max&q=72&w=1600",
+      "src_template": "https://images.unsplash.com/photo-1607779097040-26e80aa78e66?auto=format&fit=max&q=72&w={w}",
+      "w": 2400,
+      "h": 2400,
+      "alt": "Glossy nude manicure",
+      "focal": [
+        0.5,
+        0.5
+      ],
+      "quality": 0.75,
+      "kind": "work",
+      "source": "Unsplash (free licence)"
+    },
+    {
+      "id": "b6",
+      "src": "https://images.unsplash.com/photo-1612887390768-fb02affea7a6?auto=format&fit=max&q=72&w=1600",
+      "src_template": "https://images.unsplash.com/photo-1612887390768-fb02affea7a6?auto=format&fit=max&q=72&w={w}",
+      "w": 2400,
+      "h": 3200,
+      "alt": "Natural short manicure",
+      "focal": [
+        0.5,
+        0.5
+      ],
+      "quality": 0.75,
+      "kind": "work",
+      "source": "Unsplash (free licence)"
+    },
+    {
+      "id": "b8",
+      "src": "https://images.unsplash.com/photo-1736434518489-0eb84070017f?auto=format&fit=max&q=72&w=1600",
+      "src_template": "https://images.unsplash.com/photo-1736434518489-0eb84070017f?auto=format&fit=max&q=72&w={w}",
+      "w": 2400,
+      "h": 3582,
+      "alt": "Deep red manicure held against flowers",
+      "focal": [
+        0.5,
+        0.5
+      ],
+      "quality": 0.8,
+      "kind": "work",
+      "source": "Unsplash (free licence)"
+    },
+    {
+      "id": "a4",
+      "src": "https://images.unsplash.com/photo-1619607146034-5a05296c8f9a?auto=format&fit=max&q=72&w=1600",
+      "src_template": "https://images.unsplash.com/photo-1619607146034-5a05296c8f9a?auto=format&fit=max&q=72&w={w}",
+      "w": 2400,
+      "h": 3582,
+      "alt": "Shelves of nail polish",
+      "focal": [
+        0.5,
+        0.5
+      ],
+      "quality": 0.7,
+      "kind": "interior",
+      "source": "Unsplash (free licence)"
+    },
+    {
+      "id": "a2",
+      "src": "https://images.unsplash.com/photo-1775500835259-d3b3f6d6e2f2?auto=format&fit=max&q=72&w=1600",
+      "src_template": "https://images.unsplash.com/photo-1775500835259-d3b3f6d6e2f2?auto=format&fit=max&q=72&w={w}",
+      "w": 2400,
+      "h": 1589,
+      "alt": "Manicure tools on a white towel",
+      "focal": [
+        0.5,
+        0.5
+      ],
+      "quality": 0.7,
+      "kind": "detail",
+      "source": "Unsplash (free licence)"
+    }
+  ],
+  "reviews": [
+    {
+      "text": "The most careful manicure I have ever had. My nails have never been stronger.",
+      "author": "Sample guest A.",
+      "source": "Google"
+    },
+    {
+      "text": "Calm room, perfect shape, and the colour lasted four weeks.",
+      "author": "Sample guest B.",
+      "source": "Google"
+    }
+  ],
+  "hours": [
+    {
+      "day": "mon",
+      "closed": true
+    },
+    {
+      "day": "tue",
+      "open": "10:00",
+      "close": "18:00"
+    },
+    {
+      "day": "wed",
+      "open": "10:00",
+      "close": "18:00"
+    },
+    {
+      "day": "thu",
+      "open": "10:00",
+      "close": "18:00"
+    },
+    {
+      "day": "fri",
+      "open": "10:00",
+      "close": "18:00"
+    },
+    {
+      "day": "sat",
+      "open": "10:00",
+      "close": "15:00"
+    },
+    {
+      "day": "sun",
+      "closed": true
+    }
+  ]
+}

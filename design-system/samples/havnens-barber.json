@@ -1,0 +1,220 @@
+{
+  "sample": true,
+  "business": {
+    "name": "Havnens Barber",
+    "handle": "havnensbarber.example",
+    "industry": "barber",
+    "lang": "da",
+    "city": "Aarhus",
+    "address": "Eksempelvej 4, 8000 Aarhus C",
+    "phone": "+45 12 34 56 78",
+    "founded": "2014"
+  },
+  "texts": {
+    "tagline": "",
+    "intro": "Klassisk barberhåndværk uden dikkedarer. Vi klipper, trimmer og barberer, og der er altid kaffe på kanden.",
+    "about": "Havnens Barber åbnede i 2014 med to stole og en gammel radio. Stolene er blevet til fire, radioen er den samme.\n\nKig forbi, eller skriv til os, så finder vi en tid."
+  },
+  "services": [
+    {
+      "name": "Herreklip",
+      "price": "320 kr.",
+      "duration": "30 min",
+      "description": "",
+      "group": ""
+    },
+    {
+      "name": "Klip & skæg",
+      "price": "450 kr.",
+      "duration": "45 min",
+      "description": "",
+      "group": ""
+    },
+    {
+      "name": "Skægtrim",
+      "price": "180 kr.",
+      "duration": "20 min",
+      "description": "",
+      "group": ""
+    },
+    {
+      "name": "Varm barbering",
+      "price": "280 kr.",
+      "duration": "30 min",
+      "description": "",
+      "group": ""
+    },
+    {
+      "name": "Maskinklip",
+      "price": "200 kr.",
+      "duration": "20 min",
+      "description": "",
+      "group": ""
+    },
+    {
+      "name": "Børneklip",
+      "price": "220 kr.",
+      "duration": "25 min",
+      "description": "",
+      "group": ""
+    }
+  ],
+  "images": [
+    {
+      "id": "c1",
+      "src": "https://images.unsplash.com/photo-1585747860715-2ba37e788b70?auto=format&fit=max&q=72&w=1600",
+      "src_template": "https://images.unsplash.com/photo-1585747860715-2ba37e788b70?auto=format&fit=max&q=72&w={w}",
+      "w": 2400,
+      "h": 1589,
+      "alt": "Barbershoppen set indefra",
+      "focal": [
+        0.5,
+        0.5
+      ],
+      "quality": 0.9,
+      "kind": "interior",
+      "source": "Unsplash (free licence)"
+    },
+    {
+      "id": "c3",
+      "src": "https://images.unsplash.com/photo-1605497788044-5a32c7078486?auto=format&fit=max&q=72&w=1600",
+      "src_template": "https://images.unsplash.com/photo-1605497788044-5a32c7078486?auto=format&fit=max&q=72&w={w}",
+      "w": 2400,
+      "h": 3582,
+      "alt": "En barber klipper en kunde",
+      "focal": [
+        0.5,
+        0.5
+      ],
+      "quality": 0.85,
+      "kind": "work",
+      "source": "Unsplash (free licence)"
+    },
+    {
+      "id": "c7",
+      "src": "https://images.unsplash.com/photo-1503951914875-452162b0f3f1?auto=format&fit=max&q=72&w=1600",
+      "src_template": "https://images.unsplash.com/photo-1503951914875-452162b0f3f1?auto=format&fit=max&q=72&w={w}",
+      "w": 2400,
+      "h": 1600,
+      "alt": "Skarp fade set fra siden",
+      "focal": [
+        0.5,
+        0.5
+      ],
+      "quality": 0.85,
+      "kind": "work",
+      "source": "Unsplash (free licence)"
+    },
+    {
+      "id": "c9",
+      "src": "https://images.unsplash.com/photo-1599351431202-1e0f0137899a?auto=format&fit=max&q=72&w=1600",
+      "src_template": "https://images.unsplash.com/photo-1599351431202-1e0f0137899a?auto=format&fit=max&q=72&w={w}",
+      "w": 2400,
+      "h": 3582,
+      "alt": "Skægtrim helt tæt på",
+      "focal": [
+        0.5,
+        0.5
+      ],
+      "quality": 0.8,
+      "kind": "work",
+      "source": "Unsplash (free licence)"
+    },
+    {
+      "id": "c15",
+      "src": "https://images.unsplash.com/photo-1788328155052-e02abe9ba983?auto=format&fit=max&q=72&w=1600",
+      "src_template": "https://images.unsplash.com/photo-1788328155052-e02abe9ba983?auto=format&fit=max&q=72&w={w}",
+      "w": 2400,
+      "h": 3636,
+      "alt": "Kunde i barberstolen",
+      "focal": [
+        0.5,
+        0.5
+      ],
+      "quality": 0.8,
+      "kind": "person",
+      "source": "Unsplash (free licence)"
+    },
+    {
+      "id": "c8",
+      "src": "https://images.unsplash.com/photo-1621605815971-fbc98d665033?auto=format&fit=max&q=72&w=1600",
+      "src_template": "https://images.unsplash.com/photo-1621605815971-fbc98d665033?auto=format&fit=max&q=72&w={w}",
+      "w": 2400,
+      "h": 1600,
+      "alt": "Saks og kamme på bordet",
+      "focal": [
+        0.5,
+        0.5
+      ],
+      "quality": 0.75,
+      "kind": "detail",
+      "source": "Unsplash (free licence)"
+    },
+    {
+      "id": "c4",
+      "src": "https://images.unsplash.com/photo-1621645582931-d1d3e6564943?auto=format&fit=max&q=72&w=1600",
+      "src_template": "https://images.unsplash.com/photo-1621645582931-d1d3e6564943?auto=format&fit=max&q=72&w={w}",
+      "w": 2400,
+      "h": 3000,
+      "alt": "Klassisk barberstol",
+      "focal": [
+        0.5,
+        0.5
+      ],
+      "quality": 0.75,
+      "kind": "detail",
+      "source": "Unsplash (free licence)"
+    },
+    {
+      "id": "c6",
+      "src": "https://images.unsplash.com/photo-1647140655214-e4a2d914971f?auto=format&fit=max&q=72&w=1600",
+      "src_template": "https://images.unsplash.com/photo-1647140655214-e4a2d914971f?auto=format&fit=max&q=72&w={w}",
+      "w": 2400,
+      "h": 3000,
+      "alt": "Sidebillede af et nyt klip",
+      "focal": [
+        0.5,
+        0.5
+      ],
+      "quality": 0.75,
+      "kind": "work",
+      "source": "Unsplash (free licence)"
+    }
+  ],
+  "hours": [
+    {
+      "day": "mon",
+      "open": "09:00",
+      "close": "18:00"
+    },
+    {
+      "day": "tue",
+      "open": "09:00",
+      "close": "18:00"
+    },
+    {
+      "day": "wed",
+      "open": "09:00",
+      "close": "18:00"
+    },
+    {
+      "day": "thu",
+      "open": "09:00",
+      "close": "18:00"
+    },
+    {
+      "day": "fri",
+      "open": "09:00",
+      "close": "18:00"
+    },
+    {
+      "day": "sat",
+      "open": "09:00",
+      "close": "14:00"
+    },
+    {
+      "day": "sun",
+      "closed": true
+    }
+  ]
+}

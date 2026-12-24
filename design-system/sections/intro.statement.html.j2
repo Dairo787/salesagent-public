@@ -1,0 +1,10 @@
+{% set paras = spec.texts.intro|paras %}
+<section class="sec intro" id="intro">
+  <div class="wrap intro__grid">
+    <p class="label intro__label" data-reveal>{{ b.name }}{% if b.founded %} — {{ t("est", year=b.founded) }}{% endif %}</p>
+    <div class="intro__text" data-reveal>
+      <p class="intro__lead display"{% if paras[0]|length > 190 %} data-long{% endif %}>{{ paras[0] }}</p>
+      {% for p in paras[1:] %}<p class="intro__more">{{ p }}</p>{% endfor %}
+    </div>
+  </div>
+</section>

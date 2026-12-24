@@ -1,0 +1,22 @@
+{% import "_macros.html.j2" as m with context %}
+{% set priced = spec.services|selectattr("price")|list %}
+<section class="sec services" id="services">
+  <div class="wrap sec__grid">
+    {{ m.head(i, t("services.title")) }}
+    <div class="sec__body">
+      {% for group, items in spec.services|grouped %}
+      {% if group %}<h3 class="label svc-group">{{ group }}</h3>{% endif %}
+      <ul class="svc-list">
+        {% for sv in items %}
+        <li class="svc" data-reveal>
+          <h4 class="svc__name display">{{ sv.name }}</h4>
+          {% if sv.price %}<p class="svc__price">{{ sv.price }}</p>{% endif %}
+          {% if sv.description or sv.duration %}<p class="svc__desc">{{ sv.description }}{% if sv.description and sv.duration %} · {% endif %}{{ sv.duration }}</p>{% endif %}
+        </li>
+        {% endfor %}
+      </ul>
+      {% endfor %}
+      {% if not priced and spec.action %}<p class="svc-note"><a class="link" href="{{ spec.action.href }}" rel="noopener">{{ t("services.no_prices") }}{{ m.arrow() }}</a></p>{% endif %}
+    </div>
+  </div>
+</section>

@@ -1,0 +1,74 @@
+name: pipeline
+
+on:
+  push:
+    branches: [main]
+  pull_request:
+  schedule:
+    - cron: "0 6 * * *"   # daily 06:00 UTC
+  workflow_dispatch:
+    inputs:
+      category:
+        description: "Category (empty = scheduled rotation)"
+        required: false
+      city:
+        description: "City from config/settings.yaml"
+        required: false
+
+concurrency:
+  group: pipeline
+  cancel-in-progress: false
+
+jobs:
+  test:
+    runs-on: ubuntu-latest
+    timeout-minutes: 10
+    steps:
+      - uses: actions/checkout@v7
+      - uses: astral-sh/setup-uv@v10.4.2
+        with:
+          enable-cache: true
+      - run: uv sync
+      - run: uv run pytest -q
+
+  run:
+    if: github.event_name == 'schedule' || github.event_name == 'workflow_dispatch'
+    needs: test
+    runs-on: ubuntu-latest
+    timeout-minutes: 30
+    env:
+      DATABASE_URL: ${{ secrets.DATABASE_URL }}
+      GOOGLE_PLACES_API_KEY: ${{ secrets.GOOGLE_PLACES_API_KEY }}
+      GOOGLE_PLACES_MONTHLY_CAP: ${{ vars.GOOGLE_PLACES_MONTHLY_CAP || '900' }}
+      META_ACCESS_TOKEN: ${{ secrets.META_ACCESS_TOKEN }}
+      META_IG_USER_ID: ${{ secrets.META_IG_USER_ID }}
+      R2_ACCOUNT_ID: ${{ secrets.R2_ACCOUNT_ID }}
+      R2_ACCESS_KEY_ID: ${{ secrets.R2_ACCESS_KEY_ID }}
+      R2_SECRET_ACCESS_KEY: ${{ secrets.R2_SECRET_ACCESS_KEY }}
+      SITE_BASE_URL: ${{ vars.SITE_BASE_URL || 'https://salonside.dk' }}
+    steps:
+      - name: Require a database
+        run: |
+          if [ -z "$DATABASE_URL" ]; then echo "Set the DATABASE_URL secret (Neon Postgres)"; exit 1; fi
+      - uses: actions/checkout@v7
+      - uses: astral-sh/setup-uv@v10.4.2
+        with:
+          enable-cache: true
+      - run: uv sync --extra postgres --extra publish --extra ocr --no-dev
+      - run: uv run --no-sync salesagent db-upgrade
+      - name: Run
+        env:
+          CATEGORY: ${{ inputs.category }}
+          CITY: ${{ inputs.city }}
+        run: |
+          if [ -n "$CATEGORY" ] && [ -n "$CITY" ]; then
+            uv run --no-sync salesagent run --category "$CATEGORY" --city "$CITY"
+          else
+            uv run --no-sync salesagent run-scheduled
+          fi
+      - name: Take down expired demos
+        if: ${{ !cancelled() }}  # also after a failed search run (e.g. a rate limit)
+        run: uv run --no-sync salesagent site-expire
+      - name: Morning DM list
+        if: ${{ !cancelled() }}  # also after a failed search run (e.g. a rate limit)
+        run: uv run --no-sync salesagent outreach-daily

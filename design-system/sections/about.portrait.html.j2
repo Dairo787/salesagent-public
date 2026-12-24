@@ -1,0 +1,14 @@
+{% import "_macros.html.j2" as m with context %}
+{% set paras = spec.texts.about|paras %}
+<section class="sec about" id="about">
+  <div class="wrap about__grid"{% if s.props.flip %} data-flip{% endif %}>
+    <figure class="frame frame--arch about__media" data-reveal>{{ m.img(spec.image(s.props.image), "(min-width: 900px) 38vw, 80vw") }}</figure>
+    <div class="about__body">
+      {{ m.head(i, t("about.title")) }}
+      <div class="prose" data-reveal>
+        {% for p in paras %}<p>{{ p }}</p>{% endfor %}
+      </div>
+      {% if b.handle %}<p class="label about__sig">@{{ b.handle }}</p>{% endif %}
+    </div>
+  </div>
+</section>

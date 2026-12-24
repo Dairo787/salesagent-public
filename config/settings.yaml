@@ -1,0 +1,69 @@
+# Business categories to search for. Add a category by adding a block here.
+# queries: search text per language for Google Places.
+# osm: OpenStreetMap tag combinations (all tags in one entry must match).
+# keywords: words in an Instagram bio that suggest this category (any language).
+categories:
+  nails:
+    queries: {en: "nail salon", da: "neglesalon"}
+    osm:
+      - {shop: beauty, beauty: nails}
+      - {shop: nails}
+    keywords: [nail, nails, negle, manicure, pedicure, gel, acrylic, biab, nagel, uñas, ongles, unghie]
+  lashes_brows:
+    queries: {en: "lash and brow studio", da: "vipper og bryn"}
+    osm:
+      - {shop: beauty, beauty: lashes}
+      - {shop: beauty, beauty: eyelashes}
+      - {shop: beauty, beauty: brows}
+    keywords: [lash, lashes, brow, brows, vipper, bryn, lamination, extensions, wimpern, pestañas, cils]
+  hair:
+    queries: {en: "hair salon", da: "frisør"}
+    osm:
+      - {shop: hairdresser}
+    keywords: [hair, hairdresser, salon, frisør, frisor, balayage, colour, color, friseur, peluquería, coiffure]
+  barber:
+    queries: {en: "barbershop", da: "barber"}
+    osm:
+      - {shop: hairdresser, hairdresser: barber}
+      - {shop: barber}
+    keywords: [barber, barbershop, fade, beard, skæg, barbier, barbería]
+  beauty:
+    queries: {en: "beauty salon", da: "skønhedssalon"}
+    osm:
+      - {shop: beauty}
+    keywords: [beauty, skønhed, skin, facial, wax, voks, kosmetolog, kosmetik]
+
+# Where to search. language = language of the generated website and outreach.
+locations:
+  - {city: Copenhagen, country: DK, language: da}
+  - {city: Aarhus, country: DK, language: da}
+  - {city: Odense, country: DK, language: da}
+  - {city: London, country: GB, language: en}
+  - {city: Manchester, country: GB, language: en}
+
+# Daily automatic run (GitHub Actions): how many category x city pairs per day.
+schedule:
+  pairs_per_day: 3
+  sources: [osm, google_places]
+  enrich_limit: 60
+
+discovery:
+  max_results_per_query: 60     # Google returns at most 60 (3 pages of 20)
+
+handle_resolution:
+  guess_handles: true           # try likely Instagram usernames for leads found on maps
+  max_guesses: 4
+  min_name_similarity: 85
+
+# Morning DM list (`salesagent outreach-daily`). Prices go into the DMs as written here.
+outreach:
+  per_day: 10            # new demos built each morning; unsent DMs stay on the list until sent or the demo expires
+  followup_days: 4       # the one follow-up shows up this many days after the DM
+  # Prices in each country's own currency, by the lead's country. A country without prices gets no DMs.
+  # founder = what the first customers pay for being a reference; set to 0 when the spots are taken.
+  # booking_* = the booking page alone: a cheaper reply for leads who book by DM or phone and find the
+  # website too expensive. What they paid counts toward the website if they upgrade.
+  prices:
+    DK: {format: "{} kr.", once: 2495, monthly: 199, founder: 1495, booking_once: 795, booking_monthly: 99}
+    GB: {format: "£{}", once: 279, monthly: 22, founder: 169, booking_once: 89, booking_monthly: 11}
+  founder_spots: 5

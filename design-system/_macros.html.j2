@@ -1,0 +1,23 @@
+{# Shared building blocks. No business content lives here. #}
+{% macro arrow() -%}
+<svg class="arr" viewBox="0 0 16 16" width="14" height="14" aria-hidden="true"><path d="M3.5 12.5l9-9M5.5 3.5h7v7" fill="none" stroke="currentColor" stroke-width="1.5"/></svg>
+{%- endmacro %}
+
+{% macro img(image, sizes="100vw", eager=false) -%}
+<img src="{{ image.src }}"{% if image|srcset %} srcset="{{ image|srcset }}" sizes="{{ sizes }}"{% endif %}{% if image.w and image.h %} width="{{ image.w }}" height="{{ image.h }}"{% endif %} alt="{{ image.alt or b.name }}" style="object-position:{{ (image.focal[0] * 100)|round|int }}% {{ (image.focal[1] * 100)|round|int }}%"{% if eager %} fetchpriority="high"{% else %} loading="lazy"{% endif %} decoding="async">
+{%- endmacro %}
+
+{% macro head(i, title) -%}
+<header class="head" data-reveal>
+  {% if numbers.get(i) %}<span class="head__idx label" aria-hidden="true">{{ numbers[i] }}</span>{% endif %}
+  <h2 class="head__title display">{{ title }}</h2>
+</header>
+{%- endmacro %}
+
+{% macro book(cls="") -%}
+{% if spec.action %}<a class="btn {{ cls }}" href="{{ spec.action.href }}" rel="noopener">{{ t("book." ~ spec.action.kind) }}{{ arrow() }}</a>{% endif %}
+{%- endmacro %}
+
+{% macro place() -%}
+{{ t("category") }}{% if b.city %} · {{ b.city }}{% endif %}
+{%- endmacro %}

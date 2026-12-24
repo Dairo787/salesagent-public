@@ -1,0 +1,26 @@
+{
+  "_note": "Sentences for sites built without AI. Only facts fill the {slots}; a sentence whose slot is empty is skipped.",
+  "noun": {
+    "nails": "et neglestudie",
+    "lashes_brows": "en vippe- og brynsalon",
+    "hair": "en frisørsalon",
+    "barber": "en barbershop",
+    "beauty": "en skønhedssalon",
+    "generic": "en salon"
+  },
+  "and": "og",
+  "lead": [
+    "{name} er {noun} i {city}.",
+    "{name} er {noun} med adresse i {city}.",
+    "Velkommen til {name}, {noun} i {city}."
+  ],
+  "services": [
+    "Her kan du få {services}.",
+    "Vi tilbyder {services}.",
+    "Du kan booke {services}."
+  ],
+  "rating": [
+    "{count} anmeldelser på Google giver i snit {rating} ud af 5.",
+    "På Google har {count} kunder givet os {rating} ud af 5 i snit."
+  ]
+}

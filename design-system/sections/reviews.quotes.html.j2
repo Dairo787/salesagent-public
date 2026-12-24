@@ -1,0 +1,19 @@
+{% import "_macros.html.j2" as m with context %}
+<section class="sec reviews" id="reviews">
+  <div class="wrap sec__grid">
+    {{ m.head(i, t("reviews.title")) }}
+    <div class="sec__body">
+      {% if b.rating and b.rating_source %}
+      <p class="label reviews__rating" data-reveal>★ {{ t("reviews.rating", rating=b.rating, source=b.rating_source) }}{% if b.rating_count %} · {{ t("reviews.count", count=b.rating_count) }}{% endif %}</p>
+      {% endif %}
+      <ul class="reviews__list">
+        {% for r in spec.reviews %}
+        <li class="review" data-reveal>
+          <blockquote class="review__text display"><p>{{ r.text }}</p></blockquote>
+          <p class="label review__by">{{ r.author }} — {% if r.url %}<a href="{{ r.url }}" rel="noopener">{{ t("reviews.via", source=r.source) }}</a>{% else %}{{ t("reviews.via", source=r.source) }}{% endif %}</p>
+        </li>
+        {% endfor %}
+      </ul>
+    </div>
+  </div>
+</section>

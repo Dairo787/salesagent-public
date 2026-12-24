@@ -1,0 +1,136 @@
+{
+  "sample": true,
+  "business": {
+    "name": "Studio Lune",
+    "handle": "studiolune.example",
+    "industry": "lashes_brows",
+    "lang": "en",
+    "city": "Manchester"
+  },
+  "services": [
+    {
+      "name": "Classic lashes",
+      "price": "",
+      "duration": "",
+      "description": "",
+      "group": ""
+    },
+    {
+      "name": "Hybrid lashes",
+      "price": "",
+      "duration": "",
+      "description": "",
+      "group": ""
+    },
+    {
+      "name": "Volume lashes",
+      "price": "",
+      "duration": "",
+      "description": "",
+      "group": ""
+    },
+    {
+      "name": "Lash lift",
+      "price": "",
+      "duration": "",
+      "description": "",
+      "group": ""
+    },
+    {
+      "name": "Brow lamination",
+      "price": "",
+      "duration": "",
+      "description": "",
+      "group": ""
+    },
+    {
+      "name": "Brow tint",
+      "price": "",
+      "duration": "",
+      "description": "",
+      "group": ""
+    }
+  ],
+  "images": [
+    {
+      "id": "e1",
+      "src": "https://images.unsplash.com/photo-1589710751893-f9a6770ad71b?auto=format&fit=max&q=72&w=1600",
+      "src_template": "https://images.unsplash.com/photo-1589710751893-f9a6770ad71b?auto=format&fit=max&q=72&w={w}",
+      "w": 2400,
+      "h": 3582,
+      "alt": "Lash extensions being applied",
+      "focal": [
+        0.5,
+        0.5
+      ],
+      "quality": 0.85,
+      "kind": "work",
+      "source": "Unsplash (free licence)"
+    },
+    {
+      "id": "e2",
+      "src": "https://images.unsplash.com/photo-1548902378-2ec44c906391?auto=format&fit=max&q=72&w=1600",
+      "src_template": "https://images.unsplash.com/photo-1548902378-2ec44c906391?auto=format&fit=max&q=72&w={w}",
+      "w": 2400,
+      "h": 1805,
+      "alt": "Close-up of finished lashes",
+      "focal": [
+        0.5,
+        0.5
+      ],
+      "quality": 0.8,
+      "kind": "work",
+      "source": "Unsplash (free licence)"
+    },
+    {
+      "id": "e5",
+      "src": "https://images.unsplash.com/photo-1683719312734-e31de63957ab?auto=format&fit=max&q=72&w=1600",
+      "src_template": "https://images.unsplash.com/photo-1683719312734-e31de63957ab?auto=format&fit=max&q=72&w={w}",
+      "w": 2400,
+      "h": 3200,
+      "alt": "Volume lash set in profile",
+      "focal": [
+        0.5,
+        0.5
+      ],
+      "quality": 0.75,
+      "kind": "work",
+      "source": "Unsplash (free licence)"
+    }
+  ],
+  "hours": [
+    {
+      "day": "mon",
+      "closed": true
+    },
+    {
+      "day": "tue",
+      "open": "10:00",
+      "close": "19:00"
+    },
+    {
+      "day": "wed",
+      "open": "10:00",
+      "close": "19:00"
+    },
+    {
+      "day": "thu",
+      "open": "10:00",
+      "close": "19:00"
+    },
+    {
+      "day": "fri",
+      "open": "10:00",
+      "close": "19:00"
+    },
+    {
+      "day": "sat",
+      "open": "10:00",
+      "close": "16:00"
+    },
+    {
+      "day": "sun",
+      "closed": true
+    }
+  ]
+}

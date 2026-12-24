@@ -1,0 +1,80 @@
+# Used to tell a real website apart from social profiles, link-in-bio pages,
+# booking platforms and free site builders. Matching is by domain suffix.
+social:
+  - instagram.com
+  - instagr.am
+  - ig.me
+  - facebook.com
+  - fb.com
+  - fb.me
+  - m.me
+  - tiktok.com
+  - youtube.com
+  - x.com
+  - twitter.com
+  - pinterest.com
+  - snapchat.com
+  - wa.me
+  - whatsapp.com
+  - threads.net
+  - google.com
+  - goo.gl
+  - g.page
+
+link_in_bio:
+  - linktr.ee
+  - linktree.com
+  - beacons.ai
+  - lnk.bio
+  - taplink.cc
+  - taplink.at
+  - bio.link
+  - bio.site
+  - campsite.bio
+  - solo.to
+  - linkin.bio
+  - msha.ke
+  - allmylinks.com
+  - hoo.be
+  - stan.store
+  - linkbio.co
+  - komi.io
+
+booking:
+  fresha: [fresha.com]
+  booksy: [booksy.com]
+  treatwell: [treatwell.co.uk, treatwell.dk, treatwell.de, treatwell.nl, treatwell.fr, treatwell.es, treatwell.it, treatwell.at, treatwell.ch, treatwell.ie, treatwell.com]
+  setmore: [setmore.com]
+  vagaro: [vagaro.com]
+  square: [squareup.com, square.site]
+  planway: [planway.com, planway.io]
+  timely: [gettimely.com]
+  acuity: [acuityscheduling.com, as.me]
+  calendly: [calendly.com]
+  styleseat: [styleseat.com]
+  glossgenius: [glossgenius.com]
+  mindbody: [mindbodyonline.com, mindbody.io]
+  phorest: [phorest.com, phorest.me]
+  salonized: [salonized.com]
+  simplybook: [simplybook.me, simplybook.it]
+  noona: [noona.is, noona.app]
+  shore: [shore.com]
+  planity: [planity.com]
+  bookla: [bookla.dk]
+  onlinebooq: [onlinebooq.dk]
+  timma: [timma.dk, timma.fi, timma.no, timma.se]
+
+# A site on one of these counts as a weak website: still a good lead.
+free_site_builders:
+  - business.site
+  - wixsite.com
+  - godaddysites.com
+  - weebly.com
+  - webnode.page
+  - jimdosite.com
+  - jimdofree.com
+  - mystrikingly.com
+  - carrd.co
+  - site123.me
+  - simplesite.com
+  - one.com.site

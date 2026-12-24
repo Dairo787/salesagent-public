@@ -1,0 +1,36 @@
+{
+  "weights": {
+    "palette": {
+      "blush": 3,
+      "porcelain": 3,
+      "paper": 2,
+      "sage": 2,
+      "noir": 1,
+      "midnight": 0
+    },
+    "voice": {
+      "salon": 3,
+      "editorial": 3,
+      "couture": 3,
+      "modern": 2,
+      "press": 0
+    },
+    "shape": {
+      "arch": 3,
+      "soft": 3,
+      "sharp": 1
+    }
+  },
+  "vocab": {
+    "en": {
+      "category": "Lash & brow studio",
+      "services.title": "Treatments",
+      "gallery.title": "Recent work"
+    },
+    "da": {
+      "category": "Vipper & bryn",
+      "services.title": "Behandlinger",
+      "gallery.title": "Seneste arbejde"
+    }
+  }
+}

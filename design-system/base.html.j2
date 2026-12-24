@@ -1,0 +1,85 @@
+{% import "_macros.html.j2" as m with context %}
+{% set demo = spec.mode == "demo" %}
+{% set first = spec.sections[0] if spec.sections else none %}
+{% set over = first and first.type == "hero" and first.variant == "cover" %}
+{% set og = spec.image(first.props.get("image", "")) if first else none %}
+<!doctype html>
+<html lang="{{ b.lang }}" class="no-js" data-theme="{{ d.theme }}" data-palette="{{ d.palette }}" data-voice="{{ d.voice }}" data-shape="{{ d.shape }}" data-heads="{{ d.heads }}" data-mode="{{ spec.mode }}">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
+<title>{{ b.name }} — {{ m.place() }}{% if demo %} ({{ "sample" if spec.sample else "concept preview" }}){% endif %}</title>
+{% if spec.texts.tagline or spec.texts.intro %}<meta name="description" content="{{ (spec.texts.tagline or spec.texts.intro)|truncate(155) }}">{% endif %}
+{% if demo %}<meta name="robots" content="noindex, nofollow, noarchive">{% elif spec.url %}<link rel="canonical" href="{{ spec.url }}">{% endif %}
+<meta name="theme-color" content="{{ c.bg }}">
+<meta name="color-scheme" content="{{ c.scheme }}">
+<meta property="og:type" content="website">
+<meta property="og:title" content="{{ b.name }}">
+<meta property="og:description" content="{{ t('demo.og', name=b.name) if demo and not spec.sample else (spec.texts.tagline or m.place()) }}">
+{% if spec.url %}<meta property="og:url" content="{{ spec.url }}">{% endif %}
+{% if spec.og_image %}<meta property="og:image" content="{{ spec.url }}{{ spec.og_image }}"><meta property="og:image:width" content="1200"><meta property="og:image:height" content="630">
+{% elif og and og.src %}<meta property="og:image" content="{{ og.src }}">{% endif %}
+<link rel="preconnect" href="https://fonts.bunny.net" crossorigin>
+{# shortcut: fonts load from Bunny Fonts (no tracking); self-host subsets in the Phase 3 build step. #}
+<link rel="stylesheet" href="https://fonts.bunny.net/css?family={{ voice.fonts }}&display=swap">
+<style>:root{--bg:{{ c.bg }};--surface:{{ c.surface }};--ink:{{ c.ink }};--muted:{{ c.muted }};--line:{{ c.line }};--accent:{{ c.accent }};--accent-ink:{{ c.accent_ink }};--img-filter:{{ c.img_filter }};--f-display:{{ voice.display|safe }};--f-body:{{ voice.body|safe }};--w-display:{{ voice.weight }};--track:{{ voice.tracking }};--case:{{ voice.case }};--lead:{{ voice.leading }};--scale:{{ voice.scale }};--em:{{ voice.em }};--r:{{ shape.radius }};--r-btn:{{ shape.radius_btn }}}</style>
+<style>{{ css }}</style>
+</head>
+<body id="top">
+<a class="skip" href="#main">{{ t("skip") }}</a>
+{% if demo %}
+<aside class="ribbon" aria-label="{{ 'Sample' if spec.sample else 'Concept preview' }}">
+  <p>{{ t("sample.ribbon" if spec.sample else "demo.ribbon", name=b.name) }}{% if spec.demo.claim_url and not spec.sample %} · <a href="{{ spec.demo.claim_url }}">{{ t("demo.claim") }}</a>{% endif %}</p>
+</aside>
+{% endif %}
+<div class="stage">
+<header class="nav{% if over %} nav--over{% endif %}">
+  <div class="wrap nav__in">
+    <a class="nav__brand display" href="#top">{{ b.name }}</a>
+    {% if nav %}
+    <nav class="nav__links" aria-label="{{ b.name }}">
+      {% for x in nav %}<a href="#{{ x }}">{{ t(x ~ ".title") if x in ("services", "gallery") else t("nav." ~ x) }}</a>{% endfor %}
+    </nav>
+    {% endif %}
+    {% if spec.action %}<a class="nav__book label" href="{{ spec.action.href }}" rel="noopener">{{ t("nav.book") }}{{ m.arrow() }}</a>{% endif %}
+  </div>
+</header>
+<main id="main">
+{% for i, s in sections %}
+{% include "sections/" ~ s.type ~ "." ~ s.variant ~ ".html.j2" %}
+{% endfor %}
+</main>
+{% if demo %}
+<aside class="demo-note">
+  <div class="wrap demo-note__in">
+    <p class="label demo-note__title">{{ t("demo.note.title") }}</p>
+    <p class="demo-note__text display">{{ t("demo.note.text", name=b.name) }}</p>
+    {% if spec.demo.claim_url and not spec.sample %}<a class="btn" href="{{ spec.demo.claim_url }}">{{ t("demo.claim") }}{{ m.arrow() }}</a>{% endif %}
+  </div>
+</aside>
+{% endif %}
+<footer class="foot">
+  <div class="wrap">
+    <p class="foot__mark display" style="--fit:{{ fit(b.name) }}vw" aria-hidden="true">{{ b.name }}</p>
+    <div class="foot__row">
+      {% if nav %}
+      <ul class="foot__nav label">
+        {% for x in nav %}<li><a href="#{{ x }}">{{ t(x ~ ".title") if x in ("services", "gallery") else t("nav." ~ x) }}</a></li>{% endfor %}
+      </ul>
+      {% endif %}
+      <ul class="foot__nav label">
+        {% if b.handle %}<li><a href="https://instagram.com/{{ b.handle }}" rel="noopener">Instagram{{ m.arrow() }}</a></li>{% endif %}
+        <li><a href="#top">{{ t("footer.top") }}</a></li>
+      </ul>
+      <p class="foot__copy label">{% if not demo %}© {{ year }} {% endif %}{{ b.name }}{% if b.city %} · {{ b.city }}{% endif %}</p>
+    </div>
+    {% if demo %}
+    <p class="foot__note">{{ t("sample.footer" if spec.sample else "demo.footer", name=b.name) }}{% if spec.demo.expires and not spec.sample %} {{ t("demo.expires", date=spec.demo.expires) }}{% endif %}{% if spec.demo.claim_url and not spec.sample %} <a href="{{ spec.demo.claim_url }}">{{ t("demo.claim") }}</a>{% endif %}</p>
+    {% endif %}
+  </div>
+</footer>
+</div>
+{% if spec.action %}<div class="dock">{{ m.book() }}</div>{% endif %}
+<script>{{ js }}</script>
+</body>
+</html>

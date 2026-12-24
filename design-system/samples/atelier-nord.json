@@ -1,0 +1,219 @@
+{
+  "sample": true,
+  "business": {
+    "name": "Atelier Nord",
+    "handle": "ateliernord.example",
+    "industry": "hair",
+    "lang": "en",
+    "city": "London",
+    "address": "1 Example Lane, London E1",
+    "booking_url": "https://example.com/book"
+  },
+  "texts": {
+    "tagline": "Colour, cut and care.",
+    "intro": "A light-filled salon for lived-in colour and precise, wearable cuts."
+  },
+  "images": [
+    {
+      "id": "a6",
+      "src": "https://images.unsplash.com/photo-1633681926022-84c23e8cb2d6?auto=format&fit=max&q=72&w=1600",
+      "src_template": "https://images.unsplash.com/photo-1633681926022-84c23e8cb2d6?auto=format&fit=max&q=72&w={w}",
+      "w": 2400,
+      "h": 1600,
+      "alt": "Bright salon interior",
+      "focal": [
+        0.5,
+        0.5
+      ],
+      "quality": 0.8,
+      "kind": "interior",
+      "source": "Unsplash (free licence)"
+    },
+    {
+      "id": "f7",
+      "src": "https://images.unsplash.com/photo-1554519934-e32b1629d9ee?auto=format&fit=max&q=72&w=1600",
+      "src_template": "https://images.unsplash.com/photo-1554519934-e32b1629d9ee?auto=format&fit=max&q=72&w={w}",
+      "w": 2400,
+      "h": 3582,
+      "alt": "Long blonde balayage from behind",
+      "focal": [
+        0.5,
+        0.35
+      ],
+      "quality": 0.95,
+      "kind": "work",
+      "source": "Unsplash (free licence)"
+    },
+    {
+      "id": "f2",
+      "src": "https://images.unsplash.com/photo-1560869713-7d0a29430803?auto=format&fit=max&q=72&w=1600",
+      "src_template": "https://images.unsplash.com/photo-1560869713-7d0a29430803?auto=format&fit=max&q=72&w={w}",
+      "w": 2400,
+      "h": 4286,
+      "alt": "Curling long brown hair",
+      "focal": [
+        0.5,
+        0.5
+      ],
+      "quality": 0.8,
+      "kind": "work",
+      "source": "Unsplash (free licence)"
+    },
+    {
+      "id": "f5",
+      "src": "https://images.unsplash.com/photo-1580618672591-eb180b1a973f?auto=format&fit=max&q=72&w=1600",
+      "src_template": "https://images.unsplash.com/photo-1580618672591-eb180b1a973f?auto=format&fit=max&q=72&w={w}",
+      "w": 2400,
+      "h": 1600,
+      "alt": "A stylist finishing a blow-dry",
+      "focal": [
+        0.5,
+        0.5
+      ],
+      "quality": 0.8,
+      "kind": "work",
+      "source": "Unsplash (free licence)"
+    },
+    {
+      "id": "f10",
+      "src": "https://images.unsplash.com/photo-1700760934268-8aa0ef52ce0a?auto=format&fit=max&q=72&w=1600",
+      "src_template": "https://images.unsplash.com/photo-1700760934268-8aa0ef52ce0a?auto=format&fit=max&q=72&w={w}",
+      "w": 2400,
+      "h": 3000,
+      "alt": "Precision cut in progress",
+      "focal": [
+        0.5,
+        0.5
+      ],
+      "quality": 0.8,
+      "kind": "work",
+      "source": "Unsplash (free licence)"
+    },
+    {
+      "id": "f9",
+      "src": "https://images.unsplash.com/photo-1734111719430-fe4a3973f8af?auto=format&fit=max&q=72&w=1600",
+      "src_template": "https://images.unsplash.com/photo-1734111719430-fe4a3973f8af?auto=format&fit=max&q=72&w={w}",
+      "w": 2400,
+      "h": 3582,
+      "alt": "Blow-dry with a round brush",
+      "focal": [
+        0.5,
+        0.5
+      ],
+      "quality": 0.75,
+      "kind": "work",
+      "source": "Unsplash (free licence)"
+    },
+    {
+      "id": "f1",
+      "src": "https://images.unsplash.com/photo-1634449571010-02389ed0f9b0?auto=format&fit=max&q=72&w=1600",
+      "src_template": "https://images.unsplash.com/photo-1634449571010-02389ed0f9b0?auto=format&fit=max&q=72&w={w}",
+      "w": 2400,
+      "h": 1600,
+      "alt": "Hair wash at the basin",
+      "focal": [
+        0.5,
+        0.5
+      ],
+      "quality": 0.75,
+      "kind": "work",
+      "source": "Unsplash (free licence)"
+    },
+    {
+      "id": "f6",
+      "src": "https://images.unsplash.com/photo-1781450090585-1a511b7066d9?auto=format&fit=max&q=72&w=1600",
+      "src_template": "https://images.unsplash.com/photo-1781450090585-1a511b7066d9?auto=format&fit=max&q=72&w={w}",
+      "w": 2400,
+      "h": 4286,
+      "alt": "The salon floor in black and white",
+      "focal": [
+        0.5,
+        0.5
+      ],
+      "quality": 0.75,
+      "kind": "interior",
+      "source": "Unsplash (free licence)"
+    },
+    {
+      "id": "e10",
+      "src": "https://images.unsplash.com/photo-1785456439444-5132a64f0dd7?auto=format&fit=max&q=72&w=1600",
+      "src_template": "https://images.unsplash.com/photo-1785456439444-5132a64f0dd7?auto=format&fit=max&q=72&w={w}",
+      "w": 2400,
+      "h": 3582,
+      "alt": "Long blonde hair styled straight",
+      "focal": [
+        0.5,
+        0.5
+      ],
+      "quality": 0.8,
+      "kind": "work",
+      "source": "Unsplash (free licence)"
+    },
+    {
+      "id": "a8",
+      "src": "https://images.unsplash.com/photo-1600948836101-f9ffda59d250?auto=format&fit=max&q=72&w=1600",
+      "src_template": "https://images.unsplash.com/photo-1600948836101-f9ffda59d250?auto=format&fit=max&q=72&w={w}",
+      "w": 2400,
+      "h": 1667,
+      "alt": "Mirrors and chairs along the wall",
+      "focal": [
+        0.5,
+        0.5
+      ],
+      "quality": 0.75,
+      "kind": "interior",
+      "source": "Unsplash (free licence)"
+    },
+    {
+      "id": "f8",
+      "src": "https://images.unsplash.com/photo-1521590832167-7bcbfaa6381f?auto=format&fit=max&q=72&w=1600",
+      "src_template": "https://images.unsplash.com/photo-1521590832167-7bcbfaa6381f?auto=format&fit=max&q=72&w={w}",
+      "w": 2400,
+      "h": 1600,
+      "alt": "Styling station by the window",
+      "focal": [
+        0.5,
+        0.5
+      ],
+      "quality": 0.7,
+      "kind": "interior",
+      "source": "Unsplash (free licence)"
+    }
+  ],
+  "hours": [
+    {
+      "day": "mon",
+      "open": "09:00",
+      "close": "19:00"
+    },
+    {
+      "day": "tue",
+      "open": "09:00",
+      "close": "19:00"
+    },
+    {
+      "day": "wed",
+      "open": "09:00",
+      "close": "19:00"
+    },
+    {
+      "day": "thu",
+      "open": "09:00",
+      "close": "19:00"
+    },
+    {
+      "day": "fri",
+      "open": "09:00",
+      "close": "19:00"
+    },
+    {
+      "day": "sat",
+      "open": "09:00",
+      "close": "17:00"
+    },
+    {
+      "day": "sun",
+      "closed": true
+    }
+  ]
+}

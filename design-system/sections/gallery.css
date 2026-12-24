@@ -1,0 +1,35 @@
+.gal{--gg:var(--g)}
+.gal__item{margin:0}
+@media (hover:hover){.gal__item img{transition:transform 1.2s var(--ease)}.js .gal__item.is-in:hover img{transform:scale(1.04)}}
+
+/* masonry: any number of photos, each keeps roughly its own shape */
+.gal--masonry{columns:2;column-gap:var(--gg)}
+.gal--masonry .gal__item{break-inside:avoid;margin-bottom:var(--gg)}
+@media (min-width:900px){.gal--masonry{columns:3}}
+
+/* grid: equal tiles */
+.gal--grid{display:grid;grid-template-columns:repeat(2,minmax(0,1fr));gap:var(--gg)}
+.gal--grid .gal__item{aspect-ratio:4/5}
+@media (min-width:900px){.gal--grid{grid-template-columns:repeat(4,minmax(0,1fr))}.gal--grid[data-n="6"]{grid-template-columns:repeat(3,minmax(0,1fr))}}
+
+/* strip: swipe sideways */
+.gal--strip{display:flex;gap:var(--gg);overflow-x:auto;scroll-snap-type:x mandatory;padding-inline:var(--pad);scroll-padding-inline:var(--pad);scrollbar-width:none;-webkit-overflow-scrolling:touch}
+.gal--strip::-webkit-scrollbar{display:none}
+.gal--strip .gal__item{flex:0 0 min(72vw,24rem);aspect-ratio:3/4;scroll-snap-align:start}
+.gal--strip .gal__item:nth-child(even){margin-top:clamp(1.5rem,4vw,3.5rem)}
+@media (min-width:900px){.gal--strip .gal__item{flex-basis:clamp(18rem,26vw,26rem)}}
+
+/* feature: one large photo and four small */
+.gal--feature{display:grid;grid-template-columns:repeat(2,minmax(0,1fr));gap:var(--gg)}
+.gal--feature .gal__item{aspect-ratio:4/5}
+.gal--feature .gal__item:first-child{grid-column:1/-1;aspect-ratio:4/3}
+@media (min-width:900px){
+  .gal--feature{grid-template-columns:repeat(4,minmax(0,1fr))}
+  .gal--feature .gal__item:first-child{grid-column:span 2;grid-row:span 2;aspect-ratio:auto}
+}
+
+/* duo: two photos, offset */
+.gal--duo{display:grid;grid-template-columns:repeat(2,minmax(0,1fr));gap:var(--gg);align-items:start}
+.gal--duo .gal__item{aspect-ratio:3/4}
+.gal--duo .gal__item:nth-child(2){margin-top:clamp(2.5rem,9vw,8rem)}
+@media (min-width:900px){.gal--duo{grid-template-columns:minmax(0,5fr) minmax(0,4fr);gap:clamp(2rem,6vw,7rem);max-width:70rem}}

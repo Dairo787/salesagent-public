@@ -1,0 +1,12 @@
+{% import "_macros.html.j2" as m with context %}
+<section class="sec services" id="services">
+  <div class="wrap sec__grid">
+    {{ m.head(i, t("services.title")) }}
+    <div class="sec__body">
+      <ul class="svc-index display" data-reveal>
+        {% for sv in spec.services %}<li>{{ sv.name }}</li>{% endfor %}
+      </ul>
+      {% if spec.action %}<p class="svc-note"><a class="link" href="{{ spec.action.href }}" rel="noopener">{{ t("services.no_prices") }}{{ m.arrow() }}</a></p>{% endif %}
+    </div>
+  </div>
+</section>

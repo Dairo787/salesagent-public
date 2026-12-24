@@ -1,0 +1,5 @@
+<div class="ticker" aria-hidden="true">
+  <div class="ticker__track">
+    {% for _ in range(4) %}<ul>{% for item in s.props["items"] %}<li class="display">{{ item }}</li>{% endfor %}</ul>{% endfor %}
+  </div>
+</div>

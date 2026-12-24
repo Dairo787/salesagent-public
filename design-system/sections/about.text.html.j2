@@ -1,0 +1,10 @@
+{% import "_macros.html.j2" as m with context %}
+{% set paras = spec.texts.about|paras %}
+<section class="sec about" id="about">
+  <div class="wrap sec__grid">
+    {{ m.head(i, t("about.title")) }}
+    <div class="sec__body prose prose--lead" data-reveal>
+      {% for p in paras %}<p>{{ p }}</p>{% endfor %}
+    </div>
+  </div>
+</section>

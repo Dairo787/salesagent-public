@@ -1,0 +1,36 @@
+{
+  "weights": {
+    "palette": {
+      "porcelain": 3,
+      "blush": 3,
+      "paper": 2,
+      "sage": 3,
+      "noir": 1,
+      "midnight": 0
+    },
+    "voice": {
+      "editorial": 3,
+      "salon": 3,
+      "couture": 2,
+      "modern": 2,
+      "press": 0
+    },
+    "shape": {
+      "soft": 3,
+      "arch": 3,
+      "sharp": 2
+    }
+  },
+  "vocab": {
+    "en": {
+      "category": "Beauty studio",
+      "services.title": "Treatments",
+      "gallery.title": "Recent work"
+    },
+    "da": {
+      "category": "Skønhedssalon",
+      "services.title": "Behandlinger",
+      "gallery.title": "Seneste arbejde"
+    }
+  }
+}

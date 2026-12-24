@@ -1,0 +1,10 @@
+{% import "_macros.html.j2" as m with context %}
+<section class="sec sec--wide gallery" id="gallery">
+  <div class="wrap">{{ m.head(i, t("gallery.title")) }}</div>
+  <div class="{% if "grid" != "strip" %}wrap {% endif %}gal gal--grid" data-n="{{ s.props.images|length }}">
+    {% for id in s.props.images %}
+    {% set image = spec.image(id) %}
+    <figure class="frame gal__item" data-reveal style="--d:{{ [loop.index0 % 4 * 70, 210]|min }}ms{% if "grid" == "masonry" %};aspect-ratio:{{ [[image.ratio, 0.68]|max, 1.4]|min|round(3) }}{% endif %}">{{ m.img(image, "(min-width: 900px) 34vw, 72vw" if "grid" in ("strip", "duo") else "(min-width: 900px) 34vw, 50vw") }}</figure>
+    {% endfor %}
+  </div>
+</section>

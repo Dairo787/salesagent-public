@@ -1,0 +1,36 @@
+{
+  "weights": {
+    "palette": {
+      "porcelain": 3,
+      "paper": 3,
+      "sage": 2,
+      "noir": 2,
+      "blush": 1,
+      "midnight": 1
+    },
+    "voice": {
+      "modern": 3,
+      "editorial": 3,
+      "salon": 2,
+      "couture": 2,
+      "press": 1
+    },
+    "shape": {
+      "sharp": 3,
+      "soft": 2,
+      "arch": 2
+    }
+  },
+  "vocab": {
+    "en": {
+      "category": "Hair salon",
+      "services.title": "Services",
+      "gallery.title": "Recent work"
+    },
+    "da": {
+      "category": "Frisør",
+      "services.title": "Behandlinger",
+      "gallery.title": "Seneste arbejde"
+    }
+  }
+}

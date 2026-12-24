@@ -1,0 +1,22 @@
+{% import "_macros.html.j2" as m with context %}
+{% set groups = spec.services|grouped %}
+<section class="sec services" id="services">
+  <div class="wrap sec__grid">
+    {{ m.head(i, t("services.title")) }}
+    <div class="sec__body menu{% if groups|length == 1 %} menu--flat{% endif %}">
+      {% for group, items in groups %}
+      <div class="menu__group" data-reveal>
+        {% if group %}<h3 class="label menu__title">{{ group }}</h3>{% endif %}
+        <ul>
+          {% for sv in items %}
+          <li class="menu__item">
+            <p class="menu__row"><span class="menu__name display">{{ sv.name }}</span>{% if sv.price %}<span class="menu__dots" aria-hidden="true"></span><span class="menu__price">{{ sv.price }}</span>{% endif %}</p>
+            {% if sv.description or sv.duration %}<p class="menu__desc">{{ sv.description }}{% if sv.description and sv.duration %} · {% endif %}{{ sv.duration }}</p>{% endif %}
+          </li>
+          {% endfor %}
+        </ul>
+      </div>
+      {% endfor %}
+    </div>
+  </div>
+</section>

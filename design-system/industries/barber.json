@@ -1,0 +1,36 @@
+{
+  "weights": {
+    "palette": {
+      "noir": 4,
+      "midnight": 3,
+      "paper": 2,
+      "porcelain": 1,
+      "sage": 1,
+      "blush": 0
+    },
+    "voice": {
+      "press": 4,
+      "modern": 3,
+      "editorial": 1,
+      "couture": 1,
+      "salon": 0
+    },
+    "shape": {
+      "sharp": 4,
+      "soft": 1,
+      "arch": 0
+    }
+  },
+  "vocab": {
+    "en": {
+      "category": "Barbershop",
+      "services.title": "Cuts & shaves",
+      "gallery.title": "From the chair"
+    },
+    "da": {
+      "category": "Barber",
+      "services.title": "Klip & barbering",
+      "gallery.title": "Fra stolen"
+    }
+  }
+}

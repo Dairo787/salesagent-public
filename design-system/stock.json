@@ -1,0 +1,292 @@
+{
+ "nails": [
+  {
+   "id": "gb6gtiTZKB8",
+   "photo": "1632345031435-8727f6897d53",
+   "w": 2000,
+   "h": 1335,
+   "alt": "Nails being done at a nail salon",
+   "kind": "work"
+  },
+  {
+   "id": "vtQHwU4F13s",
+   "photo": "1610992015762-45dca7fa3a85",
+   "w": 2000,
+   "h": 3190,
+   "alt": "Light pink manicured nails",
+   "kind": "work"
+  },
+  {
+   "id": "tXwBDZS2JxQ",
+   "photo": "1604654894610-df63bc536371",
+   "w": 2000,
+   "h": 3000,
+   "alt": "Black and tortoiseshell nails",
+   "kind": "work"
+  },
+  {
+   "id": "3AQ_VHXfjEg",
+   "photo": "1762373349045-c2decd4ec3f3",
+   "w": 2000,
+   "h": 3000,
+   "alt": "French manicure holding a small flower",
+   "kind": "work"
+  },
+  {
+   "id": "OpjlRo-31SI",
+   "photo": "1619607146034-5a05296c8f9a",
+   "w": 2000,
+   "h": 3000,
+   "alt": "Nail polish bottles on gold shelves",
+   "kind": "interior"
+  },
+  {
+   "id": "qVZNmigGmFE",
+   "photo": "1754799670410-b282791342c3",
+   "w": 2000,
+   "h": 2500,
+   "alt": "White nails with pink hearts",
+   "kind": "work"
+  },
+  {
+   "id": "hvqHtZqNMeI",
+   "photo": "1612887390768-fb02affea7a6",
+   "w": 2000,
+   "h": 2665,
+   "alt": "Soft pink manicure",
+   "kind": "work"
+  }
+ ],
+ "hair": [
+  {
+   "id": "Md_DhaFsnCQ",
+   "photo": "1634449571010-02389ed0f9b0",
+   "w": 2000,
+   "h": 1335,
+   "alt": "Hair wash at the salon basin",
+   "kind": "work"
+  },
+  {
+   "id": "FkAZqQJTbXM",
+   "photo": "1580618672591-eb180b1a973f",
+   "w": 2000,
+   "h": 1335,
+   "alt": "Blow-dry with a round brush",
+   "kind": "work"
+  },
+  {
+   "id": "LGXN4OSQSa4",
+   "photo": "1633681926022-84c23e8cb2d6",
+   "w": 2000,
+   "h": 1335,
+   "alt": "Modern hair salon with black chairs",
+   "kind": "interior"
+  },
+  {
+   "id": "wSpkThmoZQc",
+   "photo": "1629397685944-7073f5589754",
+   "w": 2000,
+   "h": 1335,
+   "alt": "Curling a client's hair",
+   "kind": "work"
+  },
+  {
+   "id": "PtOfbGkU3uI",
+   "photo": "1521590832167-7bcbfaa6381f",
+   "w": 2000,
+   "h": 1335,
+   "alt": "Salon chairs at a white vanity",
+   "kind": "interior"
+  },
+  {
+   "id": "V2HDOQTJh3o",
+   "photo": "1700760934268-8aa0ef52ce0a",
+   "w": 2000,
+   "h": 2500,
+   "alt": "Cutting hair with scissors",
+   "kind": "work"
+  },
+  {
+   "id": "MmDO1-ezCE4",
+   "photo": "1734111719430-fe4a3973f8af",
+   "w": 2000,
+   "h": 3000,
+   "alt": "Styling blonde hair with a brush",
+   "kind": "work"
+  }
+ ],
+ "lashes_brows": [
+  {
+   "id": "sRSRuxkOuzI",
+   "photo": "1589710751893-f9a6770ad71b",
+   "w": 2000,
+   "h": 3000,
+   "alt": "Eyelash extensions being applied",
+   "kind": "work"
+  },
+  {
+   "id": "ToLhVLEbiRg",
+   "photo": "1772236617396-2f8460293c07",
+   "w": 2000,
+   "h": 3000,
+   "alt": "Lash artist at work",
+   "kind": "work"
+  },
+  {
+   "id": "irXGNGSuWW4",
+   "photo": "1770999086860-143f54adf01b",
+   "w": 2000,
+   "h": 1325,
+   "alt": "Tweezers on a tray of lashes",
+   "kind": "interior"
+  },
+  {
+   "id": "GEct9d7zgos",
+   "photo": "1639629509821-c54cdd984227",
+   "w": 2000,
+   "h": 1450,
+   "alt": "Eye with long lashes",
+   "kind": "work"
+  },
+  {
+   "id": "xA_djNkH0Yo",
+   "photo": "1674049406467-824ea37c7184",
+   "w": 2000,
+   "h": 1335,
+   "alt": "Lash extensions close up",
+   "kind": "work"
+  },
+  {
+   "id": "CqEGy4zAmbI",
+   "photo": "1674049406179-d7bf2c263e71",
+   "w": 2000,
+   "h": 1290,
+   "alt": "Lash treatment with tweezers",
+   "kind": "work"
+  },
+  {
+   "id": "x0r5YvOJFCg",
+   "photo": "1785860945533-918a531bcdeb",
+   "w": 2000,
+   "h": 1500,
+   "alt": "Eyebrow treatment",
+   "kind": "work"
+  }
+ ],
+ "beauty": [
+  {
+   "id": "Pe9IXUuC6QU",
+   "photo": "1570172619644-dfd03ed5d881",
+   "w": 2000,
+   "h": 1335,
+   "alt": "Facial mask treatment",
+   "kind": "work"
+  },
+  {
+   "id": "PqyzuzFiQfY",
+   "photo": "1552693673-1bf958298935",
+   "w": 2000,
+   "h": 1330,
+   "alt": "Facial skincare treatment",
+   "kind": "work"
+  },
+  {
+   "id": "91dmB8SHiWc",
+   "photo": "1782159981479-5e90597f284a",
+   "w": 2000,
+   "h": 3000,
+   "alt": "Facial massage",
+   "kind": "work"
+  },
+  {
+   "id": "VxAwTeiqDao",
+   "photo": "1540555700478-4be289fbecef",
+   "w": 2000,
+   "h": 1335,
+   "alt": "Towel, candle and tulips",
+   "kind": "interior"
+  },
+  {
+   "id": "Xxs9WvkUPLo",
+   "photo": "1761718209835-c8586b7dcac0",
+   "w": 2000,
+   "h": 3000,
+   "alt": "Cream applied with a brush",
+   "kind": "work"
+  },
+  {
+   "id": "j-zvIdjxhR8",
+   "photo": "1672983665896-e02f28d14173",
+   "w": 2000,
+   "h": 1335,
+   "alt": "Calm spa lounge",
+   "kind": "interior"
+  },
+  {
+   "id": "mv0E1RM4ZbI",
+   "photo": "1782159981439-b99dfb84f4b8",
+   "w": 2000,
+   "h": 3000,
+   "alt": "Removing a sheet mask",
+   "kind": "work"
+  }
+ ],
+ "barber": [
+  {
+   "id": "EW_rqoSdDes",
+   "photo": "1585747860715-2ba37e788b70",
+   "w": 2000,
+   "h": 1330,
+   "alt": "Barber chair by a brick wall",
+   "kind": "interior"
+  },
+  {
+   "id": "tgPrIYnW3g4",
+   "photo": "1647140655214-e4a2d914971f",
+   "w": 2000,
+   "h": 2500,
+   "alt": "Haircut with scissors and comb",
+   "kind": "work"
+  },
+  {
+   "id": "AXurvQTtO3Y",
+   "photo": "1781455793310-8427c96454c7",
+   "w": 2000,
+   "h": 1370,
+   "alt": "Barbershop interior",
+   "kind": "interior"
+  },
+  {
+   "id": "IvQeAVeJULw",
+   "photo": "1503951914875-452162b0f3f1",
+   "w": 2000,
+   "h": 1335,
+   "alt": "Client in the barber's chair",
+   "kind": "work"
+  },
+  {
+   "id": "4k60yfGy7fU",
+   "photo": "1599011176306-4a96f1516d4d",
+   "w": 2000,
+   "h": 3000,
+   "alt": "Beard trim with scissors",
+   "kind": "work"
+  },
+  {
+   "id": "DrG4V5skbMY",
+   "photo": "1657105052497-f996284ffff8",
+   "w": 2000,
+   "h": 3000,
+   "alt": "Trim with thinning shears",
+   "kind": "work"
+  },
+  {
+   "id": "1Pmp9uxK8X8",
+   "photo": "1599351431202-1e0f0137899a",
+   "w": 2000,
+   "h": 2995,
+   "alt": "Fade with a straight razor",
+   "kind": "work"
+  }
+ ]
+}

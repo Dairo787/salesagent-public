@@ -1,0 +1,39 @@
+# Regular expressions (case-insensitive) that mean "book through Instagram DM".
+# Add languages freely; every pattern is checked against bio and recent captions.
+dm_booking:
+  en:
+    - '\bdm\s*(me|us)?\s*(to|for)\s*(book|booking|bookings|appointments?|appts?|enquiries|inquiries|prices|pricing|info)\b'
+    - '\b(book|bookings?|appointments?|appts?)\s*(via|through|thru|by|in|over|on)\s*(dm|dms|direct messages?|messages?|inbox|ig|instagram)\b'
+    - '\bsend\s*(me|us)?\s*a\s*(dm|message)\s*to\s*book\b'
+    - '\bbook(ing|ings)?\s*[:\-–]\s*dm\b'
+    - '\bdm\s*(to|for)\s*book\b'
+    - '\bmessage\s*(me|us)\s*to\s*book\b'
+  da:
+    - '\b(skriv|send)\s*(en\s*)?(dm|besked|pb)\b'
+    - '\b(book(ing)?|bestil(ling)?\s*(af\s*)?tid|tidsbestilling)\s*(via|på|over|i)\s*(dm|besked|pb|instagram|messenger|indbakken)\b'
+    - '\bdm\s*(for|til)\s*(booking|tid|priser)\b'
+  de:
+    - '\b(termine?|buchung(en)?)\s*(per|über|via|nur\s*per|nur\s*über)\s*(dm|direktnachricht|pn)\b'
+    - '\bdm\s*(für|zum)\s*(termin|buchen|buchung)\b'
+  es:
+    - '\b(reservas?|citas?|agenda)\s*(por|vía|via|al)\s*(dm|md|mensaje directo|privado|direct)\b'
+  fr:
+    - '\b(rdv|rendez-vous|réservations?)\s*(par|en|via)\s*(dm|mp|message privé)\b'
+    - '\bdm\s*pour\s*(rdv|réserver|prendre)\b'
+  it:
+    - '\b(prenotazioni|appuntamenti|prenota)\s*(in|via|tramite|su)\s*(dm|direct|privato)\b'
+  pt:
+    - '\b(agendamentos?|marcações?|reservas?)\s*(por|via|no|pelo)\s*(dm|direct|directo|privado)\b'
+    - '\bchama\s*no\s*direct\b'
+  nl:
+    - '\b(afspraken?|boeken|reserveren)\s*(via|per)\s*(dm|pb|privébericht)\b'
+  sv:
+    - '\b(bokning|boka(\s*tid)?)\s*(via|i|på)\s*(dm|meddelande)\b'
+  "no":
+    - '\b(booking|bestill\s*time|timebestilling)\s*(via|på|i)\s*(dm|melding)\b'
+
+# Phrases that suggest booking happens by phone or WhatsApp (still no website).
+phone_booking:
+  - '\b(call|ring|text|sms|whatsapp)\s*(me|us)?\s*(to|for)\s*book\b'
+  - '\bring\s*(og|for)\s*(book|bestil)'
+  - '\bwhatsapp\b'
