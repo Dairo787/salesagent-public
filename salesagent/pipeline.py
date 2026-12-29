@@ -120,7 +120,8 @@ def apply_instagram(session: Session, b: Business, bd: dict[str, Any]) -> None:
     if ref:
         add_identity(session, b, "ig_id", ref)
     refresh_summary(b)
-    b.status = st.ENRICHED
+    if b.status not in st.CONTACTED_BEFORE:
+        b.status = st.ENRICHED
     b.enriched_at = utcnow()
 
 

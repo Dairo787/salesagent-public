@@ -63,6 +63,25 @@ def test_osm_query_uses_category_tags():
     assert '["beauty"="nails"](around:8000,55.6,12.5);' in q2 and "area(" not in q2
 
 
+def test_osm_country_slice_skips_chains_and_repeats_itself(monkeypatch):
+    def shop(n, site, **tags):
+        return {"type": "node", "id": n, "lat": 51.0, "lon": 0.1, "tags": {"name": f"Shop {n}", "shop": "hairdresser", "website": site, **tags}}
+
+    els = [shop(1, "https://a.test"), shop(2, "https://b.test", hairdresser="barber"), shop(3, "https://c.test", **{"addr:city": "Leeds"}),
+           *[shop(n, f"https://chain.test/{n}") for n in (11, 13, 15)]]
+    asked = []
+
+    def handler(request):
+        asked.append(request.content)
+        return httpx.Response(200, json={"elements": els})
+
+    src = _osm(handler, monkeypatch)
+    odd = list(src.websites("GB", "en", 1, 2))
+    assert [(c.source_id, c.city) for c in odd] == [("node/1", ""), ("node/3", "Leeds")]
+    assert [(c.source_id, c.category) for c in src.websites("GB", "en", 0, 2)] == [("node/2", "barber")]
+    assert b"GB" in asked[0] and b"hairdresser" in asked[0]
+
+
 def _places_payload():
     return {"places": [{"id": "abc", "displayName": {"text": "Luna Nails"}, "formattedAddress": "Vesterbrogade 10",
                         "location": {"latitude": 55.6, "longitude": 12.5}, "websiteUri": "https://instagram.com/luna.nails",

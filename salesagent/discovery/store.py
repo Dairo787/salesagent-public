@@ -15,7 +15,7 @@ from sqlalchemy.orm import Session
 
 from salesagent.core import status as st
 from salesagent.core.events import log_event
-from salesagent.core.models import Business, Fact, Identity, SourceSnapshot, utcnow
+from salesagent.core.models import Business, Email, Fact, Identity, SourceSnapshot, utcnow
 from salesagent.core.normalize import (
     classify_url,
     handle_from_instagram_url,
@@ -157,6 +157,9 @@ def merge_businesses(session: Session, keep: Business, drop: Business) -> None:
     from salesagent.core.models import Event  # local import keeps module header short
 
     session.query(Event).filter(Event.business_id == drop.id).update({"business_id": keep.id})
+    session.query(Email).filter(Email.business_id == drop.id).update({"business_id": keep.id})
+    if drop.status in st.CONTACTED_BEFORE:
+        keep.status = drop.status  # a duplicate must not be contacted as if it were new
     keep.category = keep.category or drop.category
     keep.city = keep.city or drop.city
     keep.country = keep.country or drop.country

@@ -54,13 +54,21 @@ class GooglePlacesSource:
         text = queries.get(area.language) or queries.get("en")
         if not text:
             raise SourceUnavailable(f"Google Places: no query configured for {category}")
+        yield from self._ask(f"{text} {area.city}", category, area, limit)
+
+    def look_up(self, name: str, address: str, category: str, area: SearchArea) -> Iterator[Candidate]:
+        """The first few hits for one business we already know: for its rating, opening hours and address."""
+        if self.api_key and self.budget():
+            yield from self._ask(f"{name}, {address}", category, area, 5)
+
+    def _ask(self, text: str, category: str, area: SearchArea, limit: int) -> Iterator[Candidate]:
         body: dict[str, Any] = {
-            "textQuery": f"{text} {area.city}",
+            "textQuery": text,
             "pageSize": 20,
             "languageCode": area.language,
             "regionCode": area.country.lower(),
         }
-        headers = {"X-Goog-Api-Key": self.api_key, "X-Goog-FieldMask": FIELD_MASK}
+        headers = {"X-Goog-Api-Key": self.api_key or "", "X-Goog-FieldMask": FIELD_MASK}
         count = 0
         while count < limit:
             if not self.budget():

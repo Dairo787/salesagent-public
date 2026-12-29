@@ -8,6 +8,7 @@ from __future__ import annotations
 
 import re
 from collections import Counter
+from dataclasses import dataclass
 from typing import Optional
 
 import httpx
@@ -27,22 +28,35 @@ _ANY_URL = re.compile(r"https?://[^\s\"'<>)]+", re.I)
 _SKIP = {"social"}
 
 
-def _fetch_html(http: httpx.Client, url: str) -> Optional[str]:
-    """The page's HTML (first MAX_BYTES), or None when it can't be read."""
+@dataclass
+class Page:
+    status: int
+    url: str   # where it ended up after redirects
+    html: str  # the first MAX_BYTES, empty when the answer is not a web page
+
+
+def fetch_page(http: httpx.Client, url: str, **headers: str) -> Optional[Page]:
+    """None when nothing answers."""
     if not url.lower().startswith(("http://", "https://")):
         url = "https://" + url
     try:
-        with http.stream("GET", url) as resp:
-            if resp.status_code != 200 or "html" not in resp.headers.get("content-type", "html"):
-                return None
+        with http.stream("GET", url, headers=headers) as resp:
+            if "html" not in resp.headers.get("content-type", "html"):
+                return Page(resp.status_code, str(resp.url), "")
             body = b""
             for chunk in resp.iter_bytes():
                 body += chunk
                 if len(body) > MAX_BYTES:
                     break
+            return Page(resp.status_code, str(resp.url), body.decode("utf-8", errors="replace"))
     except (httpx.HTTPError, httpx.InvalidURL, ValueError, UnicodeError):
         return None
-    return body.decode("utf-8", errors="replace")
+
+
+def _fetch_html(http: httpx.Client, url: str) -> Optional[str]:
+    """The page's HTML, or None when it can't be read."""
+    page = fetch_page(http, url)
+    return page.html if page and page.status == 200 and page.html else None
 
 
 def booking_from_website(http: httpx.Client, url: Optional[str]) -> Optional[list[str]]:

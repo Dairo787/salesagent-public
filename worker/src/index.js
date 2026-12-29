@@ -4,14 +4,18 @@
 // demo request form on the company page stores requests/<time>-<handle>.json for `salesagent run-scheduled`.
 // A sold site's booking form posts to /book/<slug>: the request is emailed to the owner (owners/<slug>.json,
 // set with `salesagent site-owner`), and nothing about the client is stored.
+// Outreach emails link to /stop/<token>: its button stores stops/<token> for `salesagent mail-daily`. Opening a demo
+// updates views/<slug> with the time only: no cookie, no address, nothing about the visitor.
+// Pause and Resume on the private email report store queue/<key>/mail-button.json, read before every email.
 // Sold sites (`salesagent site-live`) are marked live/<slug>: no noindex, no expiry. A customer's own domain maps
 // to its folder through hosts/<domain>, so polishedbynora.co.uk/ serves polished-by-nora/index.html.
 
 import HOME from "./home.html"; // company page on the bare domain (wrangler imports .html as text)
 import HOME_EN from "./home_en.html"; // the same in English at /en/
+import PRIVACY from "./privacy_en.html"; // how outreach by email handles data, at /en/privacy/
 
 const OUR_HOSTS = ["salonside.dk", "www.salonside.dk"];
-const PRIVATE = /^(requests|owners|hosts|live)\//; // emails and routing data: never served
+const PRIVATE = /^(requests|owners|hosts|live|mail|stops|views)\//; // emails and routing data: never served
 
 const HEADERS = {
   "x-robots-tag": "noindex, nofollow, noarchive", // demos must never show up in search results
@@ -23,6 +27,20 @@ const HEADERS = {
 function notFound() {
   return new Response("<!doctype html><meta charset=utf-8><title>Ikke fundet</title><p style=\"font:18px system-ui;margin:3rem\">Denne side findes ikke længere.</p>",
     { status: 404, headers: { ...HEADERS, "content-type": "text/html; charset=utf-8" } });
+}
+
+// --- outreach email: the stop link ---------------------------------------------
+const STOP = /^\/stop\/([a-f0-9]{24})\/?$/;
+const BOT = /bot|crawl|spider|preview|scan|facebookexternalhit|python|curl|wget|salesagent/i;
+
+async function stop(request, env, token) {
+  if (!(await env.DEMOS.head(`mail/${token}`))) return notFound(); // only links from an email we sent
+  // a GET only shows the button: mail scanners open every link, and that must not count as an answer
+  if (request.method !== "POST") {
+    return page(200, "en", "No more emails?", `Press the button and Salonside will not write to you again.</p><form method="post"><button style="font:inherit;padding:.8rem 1.4rem">Stop emails</button></form><p>`);
+  }
+  await env.DEMOS.put(`stops/${token}`, new Date().toISOString());
+  return page(200, "en", "Done", "You will not get any more emails from Salonside.");
 }
 
 const MARK = /^\/queue\/([a-f0-9]{24})\/sent$/;
@@ -37,6 +55,19 @@ async function mark(request, env, key) {
   }
   await env.DEMOS.put(`queue/${key}/sent/${handle}/${kind}`, new Date().toISOString());
   return new Response(null, { status: 204 });
+}
+
+// Pause and Resume on the private email report: stored next to it, read by `salesagent mail-daily` before every email
+const MAIL_BUTTON = /^\/queue\/([a-f0-9]{24})\/mail$/;
+
+async function mailButton(request, env, key) {
+  if (!(await env.DEMOS.head(`queue/${key}/email.html`))) return notFound(); // only for a report that exists
+  const { action } = (await request.json().catch(() => null)) ?? {};
+  if (!["pause", "resume"].includes(action)) return new Response("Bad request", { status: 400 });
+  const at = new Date().toISOString();
+  await env.DEMOS.put(`queue/${key}/mail-button.json`, JSON.stringify({ action, at }),
+    { httpMetadata: { contentType: "application/json", cacheControl: "no-store" } });
+  return Response.json({ action, at }, { headers: { "cache-control": "no-store" } });
 }
 
 const REQUEST_CAP = 300; // flood guard: stop taking requests while this many are waiting to be read
@@ -140,11 +171,15 @@ async function booking(request, env, slug) {
 }
 
 export default {
-  async fetch(request, env) {
+  async fetch(request, env, ctx) {
     const url = new URL(request.url);
     const m = url.pathname.match(MARK);
     if (request.method === "POST" && m) return mark(request, env, m[1]);
+    const p = url.pathname.match(MAIL_BUTTON);
+    if (request.method === "POST" && p) return mailButton(request, env, p[1]);
     if (request.method === "POST" && url.pathname === "/demo") return demoRequest(request, env);
+    const s = url.pathname.match(STOP);
+    if (s && ["GET", "POST"].includes(request.method)) return stop(request, env, s[1]);
     const b = url.pathname.match(BOOK);
     if (request.method === "POST" && b) return booking(request, env, b[1]);
     if (request.method !== "GET" && request.method !== "HEAD") {
@@ -162,6 +197,12 @@ export default {
       return new Response(request.method === "HEAD" ? null : key ? HOME_EN : HOME,
         { headers: { ...headers, "content-type": "text/html; charset=utf-8", "cache-control": "public, max-age=300" } });
     }
+    if (!own && key === "en/privacy/") {
+      if (!env.LEGAL_NAME || !env.POSTAL_ADDRESS) return notFound(); // set in wrangler.toml before emailing starts
+      const esc = (v) => v.replace(/[&<>"]/g, (c) => `&#${c.charCodeAt(0)};`);
+      return new Response(PRIVACY.replaceAll("{{NAME}}", () => esc(env.LEGAL_NAME)).replaceAll("{{ADDRESS}}", () => esc(env.POSTAL_ADDRESS)),
+        { headers: { ...HEADERS, "content-type": "text/html; charset=utf-8", "cache-control": "public, max-age=300" } });
+    }
     if (key.includes("..") || PRIVATE.test(key)) return notFound();
     const last = key.split("/").pop();
     if (last && !last.includes(".")) return Response.redirect(`${url.origin}${url.pathname}/${url.search}`, 301);
@@ -172,7 +213,12 @@ export default {
     if (!obj) return notFound();
     const headers = new Headers(HEADERS);
     // sold sites should be found on Google; demos never
-    if (own || (await env.DEMOS.head(`live/${key.split("/")[0]}`))) headers.delete("x-robots-tag");
+    const slug = key.split("/")[0];
+    const sold = own || (await env.DEMOS.head(`live/${slug}`));
+    if (sold) headers.delete("x-robots-tag");
+    else if (request.method === "GET" && key === `${slug}/index.html` && !BOT.test(request.headers.get("user-agent") || "bot")) {
+      ctx.waitUntil(env.DEMOS.put(`views/${slug}`, "1").catch(() => {})); // a failed count must never break the page
+    }
     obj.writeHttpMetadata(headers); // content type and cache time set at upload
     headers.set("etag", obj.httpEtag);
     return new Response(request.method === "HEAD" ? null : obj.body, { headers });

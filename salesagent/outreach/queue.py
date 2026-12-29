@@ -181,6 +181,7 @@ font-size:.85rem}} .langs .on{{background:#1d1a17;color:#fff}}
 </style></head><body><main>
 <h1>DM list · {date}</h1>
 <p>{summary} Tap <b>Copy + open DM</b>, paste, send, then tap <b>Sent</b>.</p>
+<p><a href="email.html">Email report</a></p>
 {cards}
 {demos}
 </main>
@@ -235,7 +236,8 @@ CARD = """<article data-handle="{handle}" data-kind="{kind}">
 
 
 STATUS_NAMES = {st.SITE_BUILT: "waiting for DM", st.CONTACTED: "DM sent", st.FOLLOWED_UP: "follow-up sent",
-                st.REPLIED: "replied", st.REJECTED: "skipped", st.QUALIFIED: "new version coming"}
+                st.REPLIED: "replied", st.REJECTED: "skipped", st.QUALIFIED: "new version coming",
+                st.EMAIL_READY: "waiting for email", st.EMAILED: "email sent", st.DO_NOT_CONTACT: "asked not to be contacted"}
 
 
 def live_demos(session: Session, settings: Settings) -> list[tuple[str, str, str, dict[str, str], str]]:

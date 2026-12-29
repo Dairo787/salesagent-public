@@ -67,3 +67,22 @@ outreach:
     DK: {format: "{} kr.", once: 2495, monthly: 199, founder: 1495, booking_once: 795, booking_monthly: 99}
     GB: {format: "£{}", once: 279, monthly: 22, founder: 169, booking_once: 89, booking_monthly: 11}
   founder_spots: 5
+
+# Outreach by email (`salesagent mail-daily`): UK companies only, see docs/EMAIL_OUTREACH.md. Whether it really sends
+# is decided by the EMAIL_MODE variable, not here.
+email:
+  domains_registered: {salonside.dk: 2026-12-14}  # add the sending domain: no cold email in its first weeks
+  domain_min_days: 30
+  max_per_day: 15                 # upper limit; the plan in salesagent/outreach/mail.py starts at 3
+  followup_days: 7                # one follow-up, this many days after the first email
+  known_leads_per_day: 60         # UK leads we already have, checked against their website and Companies House
+  enough_ready: 40                # stop searching while this many wait for a first email: a website changes with time
+  search_minutes: 25              # and stop after this long (the GitHub job has 60 minutes)
+  osm_parts: 60                   # OpenStreetMap lists about 4,800 small UK salons with a website: 1/60 of them a day
+  searches_per_day: 5             # category x city searches on Google Places, up to 3 calls each (900 free a month)
+  cities: [Birmingham, Leeds, Glasgow, Liverpool, Bristol, Sheffield, Edinburgh, Leicester, Nottingham, Cardiff,
+           Newcastle, Brighton, Southampton, Reading, Belfast, Coventry, Hull, Bradford, Stoke-on-Trent, Wolverhampton,
+           Plymouth, Derby, Portsmouth, Norwich, Aberdeen, Dundee, Swansea, Oxford, Cambridge, York, Bournemouth,
+           Peterborough, Southend-on-Sea, Milton Keynes, Northampton, Luton, Warrington, Huddersfield, Blackpool, Bolton,
+           Ipswich, Middlesbrough, Exeter, Gloucester, Cheltenham, Bath, Chester, Lincoln, Preston, Worcester, Swindon,
+           Colchester, Chelmsford, Maidstone, Guildford, Newport, Inverness, Perth, Harrogate, Shrewsbury]

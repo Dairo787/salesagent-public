@@ -81,7 +81,7 @@
     function say(text,at){(at||f).appendChild(msg);msg.textContent=text;msg.hidden=false}
     /* a skipped step: show the message there and bring the step into view */
     function ask(text,at){
-      var s=at.closest('.step');say(text,s);s.scrollIntoView({block:'center'});
+      var s=at.closest('.step');say(text,s);msg.scrollIntoView({block:'center'});
       var b=$('button:not(:disabled)',at);if(b)b.focus({preventScroll:true});
     }
     /* demo: show the owner the email this request would become. Nothing leaves the page. */

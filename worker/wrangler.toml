@@ -14,3 +14,9 @@ routes = [{ pattern = "salonside.dk", custom_domain = true }]
 [[send_email]]
 name = "EMAIL"
 allowed_sender_addresses = ["booking@salonside.dk"]
+
+# Shown on /en/privacy/, which must be online before outreach emails can go out (docs/EMAIL_OUTREACH.md). Public.
+# Fill in the business name (with CVR number, if there is one) and a postal address, then remove the "#" signs.
+# [vars]
+# LEGAL_NAME = ""
+# POSTAL_ADDRESS = ""

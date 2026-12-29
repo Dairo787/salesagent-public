@@ -19,7 +19,7 @@ from salesagent.core import status as st
 from salesagent.core.config import Settings
 from salesagent.core.events import log_event
 from salesagent.core.models import utcnow
-from salesagent.core.models import Business, Event, Fact, Identity, Site, SourceSnapshot
+from salesagent.core.models import Business, Email, Event, Fact, Identity, Site, SourceSnapshot, Suppression
 from salesagent.sitegen.compose import (
     _headline_size, compose, has_photos, opening_photo, photo_free, pick_headline, site_texts, stock_images,
 )
@@ -64,11 +64,18 @@ def live_spec(spec: SiteSpec, endpoint: str, url: str, booking_only: bool = Fals
                                    "sections": sections, "services": services, "texts": site_texts(spec.texts)})
 
 
+def find_lead(session: Session, handle: str) -> Optional[Business]:
+    """By Instagram username, or by the demo's address (nora-hair) for a lead without one."""
+    ref = handle.strip().lstrip("@").lower()
+    return session.scalar(select(Business).where(Business.ig_username == ref)) or session.scalar(
+        select(Business).join(Site, Site.business_id == Business.id).where(Site.slug == ref).order_by(Site.id.desc()))
+
+
 def go_live(session: Session, settings: Settings, s3: Any, handle: str, email: str, lang: str,
             booking_only: bool = False, domain: Optional[str] = None) -> str:
     """Publish the lead's demo as its finished site (or booking page) and return its address."""
     base = settings.site_base_url.rstrip("/")
-    lead = session.scalar(select(Business).where(Business.ig_username == handle.lstrip("@").lower()))
+    lead = find_lead(session, handle)
     site = lead and session.scalar(select(Site).where(Site.business_id == lead.id, Site.status.in_(("published", "live")))
                                    .order_by(Site.version.desc()))
     if not lead or not site:
@@ -153,7 +160,7 @@ def _unpublish(s3: Any, settings: Settings, site: Site) -> str:
 
 def take_down(session: Session, settings: Settings, s3: Any, handle: str) -> tuple[str, str]:
     """A customer cancelled: delete their site, photos, owner address and domain mapping. Returns (slug, domain)."""
-    lead = session.scalar(select(Business).where(Business.ig_username == handle.lstrip("@").lower()))
+    lead = find_lead(session, handle)
     site = lead and session.scalar(select(Site).where(Site.business_id == lead.id, Site.status == "live"))
     if not lead or not site:
         raise LiveError("no live site for this handle")
@@ -171,14 +178,18 @@ KEEP_IDS = ("ig_username", "ig_id", "google_place_id", "osm_id")  # only to reco
 def erase_lead(session: Session, settings: Settings, s3: Any, handle: str) -> list[str]:
     """They asked to be deleted (GDPR art. 17/21): remove every demo, photo, fact and event about them. What stays is
     their handle and public IDs marked do-not-contact, so discovery never adds them again. Returns removed slugs."""
-    lead = session.scalar(select(Business).where(Business.ig_username == handle.lstrip("@").lower()))
+    lead = find_lead(session, handle)
     if not lead:
         raise LiveError("no lead with this handle")
     sites = list(session.scalars(select(Site).where(Site.business_id == lead.id)))
     slugs = sorted({s.slug for s in sites})
     for site in {s.slug: s for s in sites}.values():
         _unpublish(s3, settings, site)
-    for model in (Site, Fact, Event, SourceSnapshot):
+    for address in session.scalars(select(Email.to_addr).where(Email.business_id == lead.id)).all():
+        if session.get(Suppression, address) is None:
+            session.add(Suppression(address=address, reason="erased"))
+            session.flush()
+    for model in (Site, Fact, Event, SourceSnapshot, Email):
         session.execute(delete(model).where(model.business_id == lead.id))
     session.execute(delete(Identity).where(Identity.business_id == lead.id, Identity.kind.notin_(KEEP_IDS)))
     for f in ("category", "city", "lat", "lon", "phone", "website", "score", "score_reasons", "signals",

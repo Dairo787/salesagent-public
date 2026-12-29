@@ -2,9 +2,9 @@
 
 from __future__ import annotations
 
-from datetime import date
+from datetime import date, timedelta
 from pathlib import Path
-from typing import Optional
+from typing import Any, Optional
 
 import typer
 from rich.console import Console
@@ -15,7 +15,7 @@ from salesagent.core import status as st
 from salesagent.core.config import find_location, get_settings, load_config
 from salesagent.core.db import session_scope, upgrade_db
 from salesagent.core.events import count_events_this_month, log_event
-from salesagent.core.models import Business
+from salesagent.core.models import Business, Event, utcnow
 from salesagent.discovery.base import SearchArea
 from salesagent.discovery.sources.manual import candidate_from_handle, candidates_from_csv
 from salesagent.discovery.store import upsert_candidate
@@ -524,6 +524,111 @@ def queue_url_cmd() -> None:
         console.print("[red]Set R2_SECRET_ACCESS_KEY and SITE_BASE_URL first.[/red]")
         raise typer.Exit(1)
     console.print(queue_url(settings))
+
+@app.command("mail-daily")
+def mail_daily(out: Path = typer.Option(Path("out/sites"), help="where new demos are built")) -> None:
+    """Email outreach: read the mailbox, find UK companies, send what the plan allows, write the private report.
+
+    Sends to businesses only when EMAIL_MODE is live and nothing in `mail-status` is open. Safe to run several times a
+    day. Prints numbers only: the job log is public.
+    """
+    from salesagent.outreach import inbox, mail
+    from salesagent.outreach.mail_report import publish_report, render
+    from salesagent.outreach.prospects import SCREENED, find_prospects
+    from salesagent.sitegen.publish import make_r2
+
+    settings = get_settings()
+    s3 = make_r2(settings)
+    if s3 is None or settings.email_mode == "off":
+        console.print("Email outreach is off." if s3 else "[red]Set the R2 keys first.[/red]")
+        raise typer.Exit(0 if s3 else 1)
+    notes: list[str] = []
+
+    def step(name: str, work: Any) -> Any:
+        """One failing part must not stop the rest; it is retried on the next run. Only the error's type is shown."""
+        try:
+            return work()
+        except Exception as e:  # noqa: BLE001
+            s.rollback()
+            notes.append(f"{name} failed: {type(e).__name__}. It is tried again on the next run.")
+            return None
+
+    with pl.make_http(settings) as http, session_scope() as s:
+        read = None
+        if settings.mail_imap_host and settings.mail_password:
+            read = step("Reading the mailbox", lambda: inbox.read_inbox(s, settings))
+        marks = step("Reading the stop links", lambda: inbox.read_marks(s, settings, s3))
+        button = step("Reading the pause button", lambda: mail.read_button(s, settings, s3) or True)
+        now = utcnow()
+        mail.check_health(s)
+        mail.forget_old(s, now)
+        s.commit()
+        today = s.scalar(select(func.count(Event.id)).where(Event.kind == SCREENED, Event.ts >= now - timedelta(hours=20)))
+        if not today:
+            sources = pl.build_sources(s, settings, http, ["osm", "google_places"])
+            step("Finding businesses", lambda: find_prospects(s, settings, http, sources, date.today()))
+        blocked = mail.blockers(s, http, settings)
+        if marks is None or (read is None and settings.mail_imap_host):
+            blocked.append("replies and stops could not be read: nothing is sent until they are")
+        if button is None:
+            blocked.append("the pause button could not be read: nothing is sent until it can")
+        sent: dict[str, int] = {}
+        if not blocked and mail.office_hours(now):
+            sent = step("Sending", lambda: mail.send_batch(s, settings, http, s3, out, now)) or {}
+        s.commit()
+        step("Reading the pause button", lambda: mail.read_button(s, settings, s3))  # pressed during the run
+        publish_report(settings, s3, render(s, settings, blocked, notes, utcnow()))
+    console.print(f"Inbox: {dict(read or {})}. Sent: {sent}. Open points before sending: {len(blocked)}.")
+    for line in [*blocked, *notes]:
+        console.print(f"- {line}")
+    if notes:
+        raise typer.Exit(1)  # the job turns red, so GitHub tells the owner
+
+
+@app.command("mail-status")
+def mail_status() -> None:
+    """What still has to be done before real emails can go out."""
+    from salesagent.outreach.mail import allowance, blockers
+
+    settings = get_settings()
+    with pl.make_http(settings) as http, session_scope() as s:
+        left = blockers(s, http, settings)
+        console.print("\n".join(f"- {x}" for x in left) or f"Ready. {allowance(s, utcnow())} emails can go out today.")
+
+
+@app.command("mail-test")
+def mail_test() -> None:
+    """Send one test email to the owner's own address (MAIL_TEST_TO). Answer it with OK to confirm it arrived."""
+    from salesagent.outreach.mail import send_test
+
+    settings = get_settings()
+    if not (settings.mail_test_to and settings.mail_smtp_host and settings.mail_password and settings.mail_sender_name):
+        console.print("[red]Set the MAIL_ settings first (docs/EMAIL_OUTREACH.md).[/red]")
+        raise typer.Exit(1)
+    with session_scope() as s:
+        send_test(s, settings)
+    console.print("Test email sent.")
+
+
+@app.command("mail-pause")
+def mail_pause() -> None:
+    """Stop sending now."""
+    from salesagent.outreach.mail import pause
+
+    with session_scope() as s:
+        pause(s, "by the owner")
+    console.print("Paused.")
+
+
+@app.command("mail-resume")
+def mail_resume() -> None:
+    """Start again after a pause, at the lowest daily number."""
+    from salesagent.outreach.mail import RESUMED
+
+    with session_scope() as s:
+        log_event(s, RESUMED)
+    console.print("Resumed.")
+
 
 if __name__ == "__main__":
     app()

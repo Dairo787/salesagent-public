@@ -41,9 +41,9 @@ link_in_bio:
   - komi.io
 
 booking:
-  fresha: [fresha.com]
+  fresha: [fresha.com, shedul.com]
   booksy: [booksy.com]
-  treatwell: [treatwell.co.uk, treatwell.dk, treatwell.de, treatwell.nl, treatwell.fr, treatwell.es, treatwell.it, treatwell.at, treatwell.ch, treatwell.ie, treatwell.com]
+  treatwell: [treatwell.co.uk, treatwell.dk, treatwell.de, treatwell.nl, treatwell.fr, treatwell.es, treatwell.it, treatwell.at, treatwell.ch, treatwell.ie, treatwell.com, trea.tw]
   setmore: [setmore.com]
   vagaro: [vagaro.com]
   square: [squareup.com, square.site]
@@ -54,7 +54,7 @@ booking:
   styleseat: [styleseat.com]
   glossgenius: [glossgenius.com]
   mindbody: [mindbodyonline.com, mindbody.io]
-  phorest: [phorest.com, phorest.me]
+  phorest: [phorest.com, phorest.me, phore.st]
   salonized: [salonized.com]
   simplybook: [simplybook.me, simplybook.it]
   noona: [noona.is, noona.app]
@@ -63,6 +63,19 @@ booking:
   bookla: [bookla.dk]
   onlinebooq: [onlinebooq.dk]
   timma: [timma.dk, timma.fi, timma.no, timma.se]
+  # seen on UK salon websites
+  bookapp: [book.app]
+  saloniq: [s-iq.co, saloniq.co.uk]
+  squire: [getsquire.com]
+  zenoti: [zenoti.com]
+  slick: [getslick.com]
+  nearcut: [nearcut.com]
+  mylocalsalon: [mylocalsalon.com, mylocalsalon.co.uk]
+  premier: [premiersoftware.co.uk]
+  ovatu: [ovatu.com]
+  yubook: [yubook.co.uk]
+  frively: [frively.com]
+  appointmentplus: [appointment-plus.com]
 
 # A site on one of these counts as a weak website: still a good lead.
 free_site_builders:

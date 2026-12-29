@@ -134,3 +134,34 @@ class Site(Base):
     created_at: Mapped[datetime] = mapped_column(DateTime(timezone=True), default=utcnow)
     published_at: Mapped[Optional[datetime]] = mapped_column(DateTime(timezone=True))
     expires_at: Mapped[Optional[datetime]] = mapped_column(DateTime(timezone=True))
+
+
+class Email(Base):
+    """One outreach email. A business gets one first email and at most one follow-up, ever."""
+
+    __tablename__ = "emails"
+    __table_args__ = (UniqueConstraint("business_id", "kind", name="uq_email_business_kind"),)
+
+    id: Mapped[int] = mapped_column(primary_key=True)
+    business_id: Mapped[int] = mapped_column(ForeignKey("businesses.id", ondelete="CASCADE"), index=True)
+    kind: Mapped[str] = mapped_column(String(16))         # first, followup
+    to_addr: Mapped[str] = mapped_column(String(255), index=True)
+    token: Mapped[str] = mapped_column(String(32), unique=True)  # in the Message-ID and the links
+    subject: Mapped[str] = mapped_column(String(255))
+    status: Mapped[str] = mapped_column(String(16))       # sending, sent, retry, bounced, failed
+    attempts: Mapped[int] = mapped_column(Integer, default=0)
+    created_at: Mapped[datetime] = mapped_column(DateTime(timezone=True), default=utcnow)
+    sent_at: Mapped[Optional[datetime]] = mapped_column(DateTime(timezone=True))
+    clicked_at: Mapped[Optional[datetime]] = mapped_column(DateTime(timezone=True))
+    replied_at: Mapped[Optional[datetime]] = mapped_column(DateTime(timezone=True))
+    outcome: Mapped[Optional[str]] = mapped_column(String(32))  # bounce, blocked, complaint, stop, positive, reply
+
+
+class Suppression(Base):
+    """Addresses never to write to again. Kept when everything else about the business is deleted."""
+
+    __tablename__ = "suppressions"
+
+    address: Mapped[str] = mapped_column(String(255), primary_key=True)
+    reason: Mapped[str] = mapped_column(String(32))
+    created_at: Mapped[datetime] = mapped_column(DateTime(timezone=True), default=utcnow)

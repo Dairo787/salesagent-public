@@ -19,6 +19,9 @@ concurrency:
   group: pipeline
   cancel-in-progress: false
 
+permissions:
+  contents: read
+
 jobs:
   test:
     runs-on: ubuntu-latest
@@ -72,3 +75,16 @@ jobs:
       - name: Morning DM list
         if: ${{ !cancelled() }}  # also after a failed search run (e.g. a rate limit)
         run: uv run --no-sync salesagent outreach-daily
+
+  # GitHub switches schedules off after 60 days without a commit. Asking it to enable them again starts that clock over.
+  # Its own job, so that no other step gets a token that may change workflows.
+  keep-alive:
+    if: github.event_name == 'schedule'
+    runs-on: ubuntu-latest
+    timeout-minutes: 5
+    permissions:
+      actions: write
+    steps:
+      - env:
+          GH_TOKEN: ${{ github.token }}
+        run: for f in mail.yml pipeline.yml; do gh api -X PUT "repos/$GITHUB_REPOSITORY/actions/workflows/$f/enable"; done

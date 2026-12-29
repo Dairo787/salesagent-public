@@ -11,7 +11,7 @@ from sqlalchemy.orm import Session
 from salesagent.core.models import Event
 
 
-def log_event(session: Session, kind: str, business_id: Optional[int] = None, **data: Any) -> Event:
+def log_event(session: Session, kind: str, business_id: Optional[int] = None, /, **data: Any) -> Event:
     ev = Event(kind=kind, business_id=business_id, data=data or None)
     session.add(ev)
     return ev

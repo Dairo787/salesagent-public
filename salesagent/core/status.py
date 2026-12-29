@@ -12,7 +12,10 @@ FOLLOWED_UP = "followed_up"          # the one follow-up sent: never written to 
 REPLIED = "replied"                  # they answered: the conversation is handled by hand
 CUSTOMER = "customer"                # bought: the finished site or booking page is live (`site-live`)
 CANCELLED = "cancelled"              # was a customer, site taken down (`site-down`)
+EMAIL_READY = "email_ready"          # UK company with a business mailbox, checked: may get the outreach email
+EMAILED = "emailed"                  # outreach email sent (never on the DM list too)
 DO_NOT_CONTACT = "do_not_contact"    # never touch again
 
 ALL = [DISCOVERED, NEEDS_HANDLE, NOT_ON_INSTAGRAM, ENRICHED, QUALIFIED, REJECTED, SITE_BUILT, CONTACTED, FOLLOWED_UP,
-       REPLIED, CUSTOMER, CANCELLED, DO_NOT_CONTACT]
+       REPLIED, EMAIL_READY, EMAILED, CUSTOMER, CANCELLED, DO_NOT_CONTACT]
+CONTACTED_BEFORE = {CONTACTED, FOLLOWED_UP, REPLIED, EMAILED, CUSTOMER, CANCELLED, DO_NOT_CONTACT}

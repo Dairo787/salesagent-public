@@ -36,6 +36,20 @@ class Settings(BaseSettings):
     r2_bucket: str = "demos"
     demo_days: int = 30  # how long a demo stays online
 
+    # Email outreach (docs/EMAIL_OUTREACH.md). Mode: off, test (everything except sending) or live.
+    email_mode: str = "test"
+    companies_house_api_key: Optional[str] = None
+    mail_smtp_host: str = ""
+    mail_smtp_port: int = 465
+    mail_imap_host: str = ""
+    mail_user: str = ""  # the mailbox that sends; also the From address
+    mail_password: Optional[str] = None
+    mail_dkim_selector: str = ""  # from the mail provider, e.g. "google"
+    mail_sender_name: str = ""  # who signs the email
+    mail_legal_name: str = ""  # the business behind it, with the CVR number if there is one
+    mail_postal_address: str = ""
+    mail_test_to: str = ""  # the owner's own address, for the test email
+
     http_user_agent: str = "salesagent/0.1 (lead research tool)"
     http_timeout: float = 30.0
 

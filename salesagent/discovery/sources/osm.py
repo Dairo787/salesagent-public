@@ -7,11 +7,13 @@ Overpass is a shared public service, so queries are kept small (one city at a ti
 from __future__ import annotations
 
 import time
+from collections import Counter
 from typing import Any, Iterator, Optional
 
 import httpx
 
 from salesagent.core.config import find_location, load_config
+from salesagent.core.normalize import host_of
 from salesagent.discovery.base import Candidate, SearchArea, SourceUnavailable
 
 NOMINATIM_URL = "https://nominatim.openstreetmap.org/search"
@@ -22,6 +24,7 @@ OVERPASS_URLS = [
     "https://overpass.private.coffee/api/interpreter",
 ]
 BUSY = {429, 502, 503, 504}
+WEBSITE_TAGS = ("website", "contact:website", "url")
 RETRY_PAUSE = 5.0  # seconds between attempts
 
 
@@ -80,6 +83,27 @@ class OSMSource:
             except (httpx.TransportError, ValueError) as e:
                 errors.append(f"{httpx.URL(url).host}: {type(e).__name__}")
         raise SourceUnavailable("OSM Overpass busy on all servers (" + ", ".join(errors) + "), try later")
+
+    def websites(self, country: str, language: str, part: int, parts: int) -> Iterator[Candidate]:
+        """Shops of every category in the whole country that list a website, one part of the pool at a time.
+
+        A shop is always in the same part, so nothing has to be remembered to get through them all.
+        """
+        shops = {t["shop"] for c in load_config("settings")["categories"].values() for t in c.get("osm", []) if "shop" in t}
+        query = (f'[out:json][timeout:100];\narea["ISO3166-1"="{country}"][admin_level=2]->.a;\n'
+                 + f'nwr["shop"~"^({"|".join(sorted(shops))})$"](area.a)->.s;\n(\n'
+                 + "".join(f'  nwr.s["{k}"];\n' for k in WEBSITE_TAGS) + ");\nout center tags;")
+        els = self._overpass(query).get("elements", [])
+        # the same website on three shops is a chain: head office decides there, not the salon
+        shops_at = Counter(host_of(_first(e.get("tags") or {}, *WEBSITE_TAGS)) for e in els)
+        for el in els:
+            tags = el.get("tags") or {}
+            if int(el["id"]) % parts != part or shops_at[host_of(_first(tags, *WEBSITE_TAGS))] >= 3:
+                continue
+            area = SearchArea(city=tags.get("addr:city") or "", country=country, language=language)
+            if cand := parse_element(el, category_of(tags), area):
+                yield cand
+
     def build_query(self, category: str, setup: str, flt: str) -> str:
         specs = load_config("settings")["categories"][category].get("osm", [])
         if not specs:
@@ -103,6 +127,13 @@ class OSMSource:
             count += 1
             if count >= limit:
                 return
+
+
+def category_of(tags: dict[str, Any]) -> str:
+    """The category whose tags fit best: a shop marked as a barber is "barber", not "hair"."""
+    fits = [(len(t), name) for name, c in load_config("settings")["categories"].items() for t in c.get("osm", [])
+            if all(tags.get(k) == v for k, v in t.items())]
+    return max(fits)[1] if fits else "beauty"
 
 
 def _first(tags: dict[str, Any], *keys: str) -> Optional[str]:
@@ -135,7 +166,7 @@ def parse_element(el: dict[str, Any], category: str, area: SearchArea) -> Option
         lat=lat,
         lon=lon,
         phone=_first(tags, "phone", "contact:phone", "contact:mobile"),
-        website=_first(tags, "website", "contact:website", "url"),
+        website=_first(tags, *WEBSITE_TAGS),
         instagram=_first(tags, "contact:instagram", "instagram"),
         email=_first(tags, "email", "contact:email"),
         opening_hours=tags.get("opening_hours"),

@@ -119,3 +119,7 @@ uv run salesagent site-expire               # take down demos older than DEMO_DA
 - `DEMO_DAYS`: how long a demo stays up (default 30).
 
 To preview locally: `python3 -m http.server 4173 --directory out`, then open `http://localhost:4173/sites/`.
+
+## Outreach by email
+
+`salesagent mail-daily` writes to UK companies only, and sends nothing until every condition in [docs/EMAIL_OUTREACH.md](docs/EMAIL_OUTREACH.md) is met. `salesagent mail-status` lists what is open; `mail-pause` and `mail-resume` stop and start it.

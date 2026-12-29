@@ -80,31 +80,34 @@ class Published:
     error: str = ""
 
 
-def publish_sites(session: Session, settings: Settings, s3: Any, out_dir: Path, handles: list[str]) -> list[Published]:
-    """Upload the newest built version of each lead's demo. The site must be built with SITE_BASE_URL set."""
+def publish_lead(session: Session, settings: Settings, s3: Any, out_dir: Path, lead: Optional[Lead],
+                 handle: str = "") -> Published:
+    """Upload the newest built version of one lead's demo. The site must be built with SITE_BASE_URL set."""
     base = settings.site_base_url.rstrip("/")
-    results = []
-    for handle in [h.lstrip("@").lower() for h in handles]:
-        r = Published(handle)
-        results.append(r)
-        lead = session.scalar(select(Lead).where(Lead.ig_username == handle))
-        site: Optional[Site] = lead and session.scalar(
-            select(Site).where(Site.business_id == lead.id).order_by(Site.version.desc()))
-        site_dir = out_dir / site.slug if site else None
-        if not site or not (site_dir / "index.html").exists():
-            r.error = "no built site here: run site-leads first"
-        elif not base or (site.spec or {}).get("url") != f"{base}/{site.slug}/":
-            r.error = "built without the current SITE_BASE_URL: link previews would break, rebuild it"
-        else:
-            r.files = upload_site(s3, settings.r2_bucket, site_dir, site.slug)
-            r.url = f"{base}/{site.slug}/"
-            for old in session.scalars(select(Site).where(
-                    Site.business_id == lead.id, Site.status == "published", Site.id != site.id)):
-                old.status = "replaced"  # same address now shows the new version; only this row may expire it
-            site.status, site.published_at = "published", utcnow()
-            log_event(session, "site.published", lead.id, slug=site.slug, version=site.version, files=r.files)
-            session.commit()
-    return results
+    r = Published(handle)
+    site: Optional[Site] = lead and session.scalar(
+        select(Site).where(Site.business_id == lead.id).order_by(Site.version.desc()))
+    site_dir = out_dir / site.slug if site else None
+    if not site or not (site_dir / "index.html").exists():
+        r.error = "no built site here: run site-leads first"
+    elif not base or (site.spec or {}).get("url") != f"{base}/{site.slug}/":
+        r.error = "built without the current SITE_BASE_URL: link previews would break, rebuild it"
+    else:
+        r.files = upload_site(s3, settings.r2_bucket, site_dir, site.slug)
+        r.url = f"{base}/{site.slug}/"
+        for old in session.scalars(select(Site).where(
+                Site.business_id == lead.id, Site.status == "published", Site.id != site.id)):
+            old.status = "replaced"  # same address now shows the new version; only this row may expire it
+        site.status, site.published_at = "published", utcnow()
+        log_event(session, "site.published", lead.id, slug=site.slug, version=site.version, files=r.files)
+        session.commit()
+    return r
+
+
+def publish_sites(session: Session, settings: Settings, s3: Any, out_dir: Path, handles: list[str]) -> list[Published]:
+    names = [h.lstrip("@").lower() for h in handles]
+    return [publish_lead(session, settings, s3, out_dir,
+                         session.scalar(select(Lead).where(Lead.ig_username == h)), h) for h in names]
 
 
 def expire_sites(session: Session, settings: Settings, s3: Any) -> list[str]:

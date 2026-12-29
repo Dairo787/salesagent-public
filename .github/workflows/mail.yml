@@ -1,0 +1,73 @@
+name: mail
+
+# Outreach by email (docs/EMAIL_OUTREACH.md). Three chances a day inside UK office hours: GitHub often starts late, and
+# a run that failed is made up by the next one. The daily plan is counted in the database, so extra runs send nothing.
+# Pause from a phone: the button on the private report page. Off completely: set the variable EMAIL_MODE to off.
+on:
+  schedule:
+    - cron: "23 8 * * *"
+    - cron: "41 11 * * 1-5"
+    - cron: "11 14 * * 1-5"
+  workflow_dispatch:
+    inputs:
+      action:
+        description: "What to do"
+        type: choice
+        default: daily
+        options: [daily, status, pause, resume, test]
+
+concurrency:
+  group: mail
+  cancel-in-progress: false
+
+permissions:
+  contents: read
+
+jobs:
+  mail:
+    runs-on: ubuntu-latest
+    timeout-minutes: 60
+    env:
+      EMAIL_MODE: ${{ vars.EMAIL_MODE || 'test' }}
+      DATABASE_URL: ${{ secrets.DATABASE_URL }}
+      GOOGLE_PLACES_API_KEY: ${{ secrets.GOOGLE_PLACES_API_KEY }}
+      GOOGLE_PLACES_MONTHLY_CAP: ${{ vars.GOOGLE_PLACES_MONTHLY_CAP || '900' }}
+      COMPANIES_HOUSE_API_KEY: ${{ secrets.COMPANIES_HOUSE_API_KEY }}
+      MAIL_SMTP_HOST: ${{ vars.MAIL_SMTP_HOST }}
+      MAIL_SMTP_PORT: ${{ vars.MAIL_SMTP_PORT || '465' }}
+      MAIL_IMAP_HOST: ${{ vars.MAIL_IMAP_HOST }}
+      MAIL_DKIM_SELECTOR: ${{ vars.MAIL_DKIM_SELECTOR }}
+      MAIL_USER: ${{ secrets.MAIL_USER }}
+      MAIL_PASSWORD: ${{ secrets.MAIL_PASSWORD }}
+      MAIL_SENDER_NAME: ${{ secrets.MAIL_SENDER_NAME }}
+      MAIL_LEGAL_NAME: ${{ secrets.MAIL_LEGAL_NAME }}
+      MAIL_POSTAL_ADDRESS: ${{ secrets.MAIL_POSTAL_ADDRESS }}
+      MAIL_TEST_TO: ${{ secrets.MAIL_TEST_TO }}
+      R2_ACCOUNT_ID: ${{ secrets.R2_ACCOUNT_ID }}
+      R2_ACCESS_KEY_ID: ${{ secrets.R2_ACCESS_KEY_ID }}
+      R2_SECRET_ACCESS_KEY: ${{ secrets.R2_SECRET_ACCESS_KEY }}
+      SITE_BASE_URL: ${{ vars.SITE_BASE_URL || 'https://salonside.dk' }}
+    steps:
+      - uses: actions/checkout@v7
+      - uses: astral-sh/setup-uv@v10.4.2
+        with:
+          enable-cache: true
+      - run: uv sync --extra postgres --extra publish --no-dev
+      - run: uv run --no-sync salesagent db-upgrade
+      - name: Mail
+        env:
+          ACTION: ${{ inputs.action || 'daily' }}
+        run: uv run --no-sync salesagent "mail-$ACTION"
+
+  # GitHub switches schedules off after 60 days without a commit. Asking it to enable them again starts that clock over.
+  # Its own job, so that no other step gets a token that may change workflows.
+  keep-alive:
+    if: github.event_name == 'schedule'
+    runs-on: ubuntu-latest
+    timeout-minutes: 5
+    permissions:
+      actions: write
+    steps:
+      - env:
+          GH_TOKEN: ${{ github.token }}
+        run: for f in mail.yml pipeline.yml; do gh api -X PUT "repos/$GITHUB_REPOSITORY/actions/workflows/$f/enable"; done

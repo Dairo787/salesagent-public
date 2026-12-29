@@ -80,11 +80,12 @@ a{color:inherit;text-decoration:none}
 /* nav */
 .nav{position:sticky;top:var(--rib,0px);z-index:25;background:var(--bg);border-bottom:1px solid var(--line)}
 .nav__in{display:flex;align-items:center;justify-content:space-between;gap:1.5rem;min-height:4.25rem}
-.nav__brand{font-size:calc(1.4rem * var(--scale));line-height:1.05;min-width:0;text-wrap:balance;display:-webkit-box;-webkit-box-orient:vertical;-webkit-line-clamp:2;overflow:hidden;padding-block:.15em}
+.nav__brand{font-size:calc(1.4rem * var(--scale));line-height:1.05;min-width:0;text-wrap:balance;display:-webkit-box;-webkit-box-orient:vertical;-webkit-line-clamp:2;-webkit-box-pack:center;overflow:hidden;padding-block:.15em;min-height:2.75rem}
 .nav__links{display:none;gap:clamp(1.25rem,2.5vw,2.25rem);font:500 .98rem/1 var(--f-body)}
 .nav__links a{padding-block:1rem}
 .nav__links a:hover{color:var(--accent)}
 .nav__book{min-height:2.75rem;padding:.6rem 1.25rem;font-size:.95rem;flex:none}
+@media (max-width:359px){.nav__in{gap:.75rem}.nav__brand{font-size:calc(1.15rem * var(--scale))}.nav__book{padding-inline:.9rem}} /* smallest phones: long salon names fit on two lines */
 @media (min-width:900px){.nav__links{display:flex}}
 
 @media (max-height:480px) and (max-width:950px){.ribbon,.nav{position:static}html{scroll-padding-top:1rem}} /* a phone on its side: no room for bars */
