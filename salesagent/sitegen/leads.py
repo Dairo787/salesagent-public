@@ -4,6 +4,7 @@ from __future__ import annotations
 
 import re
 import shutil
+from collections import Counter
 from dataclasses import dataclass, field
 from datetime import timedelta
 from pathlib import Path
@@ -23,7 +24,7 @@ from salesagent.sitegen.assets import (
     MAX_PHOTOS, TEXT_AREA_MAX, Photo, accent_from, download, drop_duplicates, measure, photos_from_media, text_area,
     write_og_image, write_variants,
 )
-from salesagent.sitegen.compose import compose, photo_free, slugify, stock_images
+from salesagent.sitegen.compose import compose, opening_photo, photo_free, slugify, stock_images
 from salesagent.sitegen.content import Sources, format_rating, write_content
 from salesagent.sitegen.render import build
 from salesagent.sitegen.spec import Business, Demo, Hours, Profile
@@ -41,9 +42,44 @@ _TAGS = re.compile(r"[#@]\w+")
 
 
 def clean_name(name: str) -> str:
-    """Google/Instagram names carry keyword lists and emojis: 'Lana Hair | Makeup | Lashes' -> 'Lana Hair'."""
+    """Google/Instagram names carry keyword lists and emojis: 'Nora Hair | Makeup | Lashes' -> 'Nora Hair'."""
     first = re.split(r"\s[|•·]\s|\|", name or "")[0]
     return re.sub(r"\s+", " ", _SYMBOLS.sub(" ", first)).strip(" -–—") or (name or "").strip()
+
+
+_TAIL = re.compile(r"\s[-–—]\s|(?<=[^\W\d])\s?/|_\s|\(|\sv/", re.I)  # what follows is a second name, a keyword list or an owner
+_COMPANY = re.compile(r"[\s,]+(aps|a/s|ltd\.?|limited)$", re.I)
+_LOOKALIKES = str.maketrans("ΑΒΕΖΗΙΚΜΝΟΡΤΥΧАВЕКМНОРСТХаеорсух", "ABEZHIKMNOPTYXABEKMHOPCTXaeopcyx")  # Greek, Cyrillic
+
+
+def short_name(name: str, city: str = "") -> str:
+    """The name as the salon would put it on its sign: 'Nora Beauty - Skønhedsklinik i Odense' -> 'Nora Beauty'.
+
+    For display only. The address of the demo comes from clean_name, so links already sent keep working.
+    """
+    out = _COMPANY.sub("", _TAIL.split(_COMPANY.sub("", name))[0].strip(" -–—,"))
+    if city:
+        out = re.sub(rf"\s+(in|i)\s+{re.escape(city)}(\s\w)?$", "", out, flags=re.I)
+    if re.search(r"[A-Za-z]", out):  # a Greek letter inside a Latin name is a typing slip or a trick
+        out = out.translate(_LOOKALIKES)
+    return out if len(re.findall(r"\w", out)) >= 2 else name
+
+
+_POSTAL = re.compile(r"\b(\d{4}) ([^\d,]+?)(?: [A-Z])?$")  # "..., 8000 Aarhus C"
+CITY_CODES = {"København": range(1000, 3000), "Odense": range(5000, 5300), "Aarhus": range(8000, 8400)}
+
+
+def place_city(city: str, address: str) -> str:
+    """The city of the Google address when the lead was filed under another Danish city than it lies in."""
+    m = _POSTAL.search((address or "").strip())
+    return m[2] if m and city in CITY_CODES and int(m[1]) not in CITY_CODES[city] else city
+
+
+def used_openings(session: Session, but_not: int = 0) -> Counter:
+    """How many other demos open with each photo."""
+    rows = session.scalars(select(Site.spec["sections"]).where(
+        Site.business_id != but_not, Site.status.not_in(("expired", "replaced", "cancelled"))))
+    return Counter(p for s in rows if (p := opening_photo(s)))
 
 
 def alt_from_caption(caption: str) -> str:
@@ -70,7 +106,7 @@ def hours_from_periods(periods: Optional[list[dict]]) -> list[Hours]:
 
 
 def preview_slug(session: Session, lead: Lead, name: str) -> str:
-    """Readable address from the business name ("lana-hair"): random codes in a link look like spam.
+    """Readable address from the business name ("nora-hair"): random codes in a link look like spam.
 
     Demos hold only public information, so a guessable address costs nothing. Another business with the
     same name gets "-2", "-3"; a rebuild keeps the slug it had.
@@ -147,6 +183,9 @@ def build_lead_site(
     ig = lead.fact("ig_profile") or {}
     google = _google(session, lead)
     name = clean_name(lead.fact("name", "google_places") or lead.name)
+    address = lead.fact("address", "google_places") or ""
+    city = place_city(lead.city or "", address)
+    shown = short_name(name, city)
     industry = lead.category or "generic"
     lang = lead.language or "en"
 
@@ -167,11 +206,11 @@ def build_lead_site(
         p.alt = alt_from_caption(p.caption)
 
     src = Sources(
-        name=name, industry=industry, lang=lang, city=lead.city or "", seed=lead.ig_username or name,
+        name=shown, industry=industry, lang=lang, city=city, seed=lead.ig_username or name,
         bio=ig.get("biography") or "",
         captions=[p.caption for p in photos_from_media(lead.fact("ig_media") or []) if p.caption],
         facts={k: v for k, v in {
-            "address": lead.fact("address", "google_places"),
+            "address": address,
             "phone": lead.phone,
             "opening_hours": lead.fact("opening_hours", "google_places"),
             "rating": lead.fact("rating", "google_places"),
@@ -193,7 +232,8 @@ def build_lead_site(
     slug = preview_slug(session, lead, name)
     site_dir = out_dir / slug
     shutil.rmtree(site_dir, ignore_errors=True)  # a photo-free build must not upload photos an older build left
-    images = [write_variants(p, site_dir) for p in keep] if allowed else stock_images(industry)
+    images = [write_variants(p, site_dir) for p in keep] if allowed else stock_images(
+        industry, lead.ig_username or name, used_openings(session, lead.id))
     if allowed and len(keep) < 4:
         notes.append(f"only {len(keep)} usable photos: check the demo before sending")
 
@@ -216,8 +256,8 @@ def build_lead_site(
     rating_text = format_rating(rating, lang)
     profile = Profile(
         business=Business(
-            name=name, handle=lead.ig_username or "", industry=industry, lang=lang, city=lead.city or "",
-            address=lead.fact("address", "google_places") or "",
+            name=shown, handle=lead.ig_username or "", industry=industry, lang=lang, city=city,
+            address=address,
             phone=lead.fact("phone", "google_places") or lead.phone or "",  # Google's is formatted: "+45 12 34 56 78"
             booking_url=booking_url,
             rating=rating_text, rating_count=str(lead.fact("rating_count", "google_places") or ""),

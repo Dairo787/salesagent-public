@@ -1,37 +1,68 @@
 {% import "_macros.html.j2" as m with context %}
 {% set preview = spec.mode == "demo" or not spec.booking_endpoint %}
-<section class="cta cta--form" id="book" data-tone="{{ s.props.tone }}">
+<section class="cta cta--form on-deep" id="book" data-tone="{{ s.props.tone }}">
   <div class="wrap cta__in">
     <div class="cta__lead" data-reveal>
       <h2 class="cta__title display">{{ t("cta.title") }}</h2>
-      <p class="cta__text">{{ t("form.intro", name=b.name) }}</p>
+      <ol class="cta__how">
+        <li>{{ t("form.how1") }}</li>
+        <li>{{ t("form.how2", name=b.name) }}</li>
+        <li>{{ t("form.how3") }}</li>
+      </ol>
       {% if spec.alt_action %}
       <p class="cta__alt">{{ t("form.or") }}<br><a class="link" href="{{ spec.alt_action.href }}" rel="noopener">{{ t("book." ~ spec.alt_action.kind) }}{{ m.arrow() }}</a></p>
       {% endif %}
     </div>
-    <form class="book" data-reveal method="post"{% if preview %} data-preview onsubmit="return false"{% else %} action="{{ spec.booking_endpoint }}"{% endif %} data-hours="{{ spec.hours|open_hours }}" data-closed="{{ t('form.closed') }}" data-sent="{{ t('form.sent', name=b.name) }}" data-preview-sent="{{ t('form.demo_sent') }}" data-error="{{ t('form.error') }}">
+    <form class="book on-base" data-reveal method="post"{% if preview %} data-preview{% else %} action="{{ spec.booking_endpoint }}"{% endif %} data-hours="{{ spec.hours|open_hours }}" data-closed="{{ t('form.closed') }}" data-sent="{{ t('form.sent', name=b.name) }}" data-preview-sent="{{ t('form.demo_sent') }}" data-error="{{ t('form.error') }}" data-pick-day="{{ t('form.pick_day') }}" data-pick-time="{{ t('form.pick_time') }}"{% if preview %} data-mail="{{ t('mail.title') }}" data-subject="{{ t('mail.subject') }}" data-labels="{{ [t('form.service'), t('form.date'), t('form.time'), t('form.name'), t('form.phone'), t('mail.note')]|tojson|forceescape }}"{% endif %}>
       {% if spec.services %}
-      <label class="field field--select field--wide"><span class="label">{{ t("form.service") }}</span>
-        <select name="service">
-          <option value="">{{ t("form.service_any") }}</option>
-          {% for sv in spec.services %}<option>{{ sv.name }}</option>{% endfor %}
-        </select>
-      </label>
+      <fieldset class="step">
+        <legend>{{ t("form.step.service") }}</legend>
+        {% if spec.services|length <= 8 %}
+        <div class="chips">
+          {% for sv in spec.services %}<label class="chip"><input type="radio" name="service" value="{{ sv.name }}"><span>{{ sv.name }}</span></label>{% endfor %}
+          <label class="chip"><input type="radio" name="service" value="" checked><span>{{ t("form.service_any") }}</span></label>
+        </div>
+        {% else %}
+        <label class="field field--select"><span class="sr">{{ t("form.service") }}</span>
+          <select name="service">
+            <option value="">{{ t("form.service_any") }}</option>
+            {% for group, items in spec.services|grouped %}{% if group %}<optgroup label="{{ group }}">{% endif %}{% for sv in items %}<option value="{{ sv.name }}">{{ sv.name }}{% if sv.price %} · {{ sv.price }}{% endif %}</option>{% endfor %}{% if group %}</optgroup>{% endif %}{% endfor %}
+          </select>
+        </label>
+        {% endif %}
+      </fieldset>
       {% endif %}
-      <label class="field"><span class="label">{{ t("form.date") }}</span><input type="date" name="date" required></label>
-      <label class="field field--select"><span class="label">{{ t("form.time") }}</span>
-        <select name="time" required>
-          <option>{{ t("form.morning") }}</option>
-          <option>{{ t("form.afternoon") }}</option>
-          <option>{{ t("form.evening") }}</option>
-        </select>
-      </label>
-      <label class="field"><span class="label">{{ t("form.name") }}</span><input type="text" name="name" autocomplete="name" required></label>
-      <label class="field"><span class="label">{{ t("form.phone") }}</span><input type="tel" name="phone" autocomplete="tel" inputmode="tel" required></label>
-      <label class="field field--wide"><span class="label">{{ t("form.note") }}</span><textarea name="note" rows="2"></textarea></label>
+      <fieldset class="step">
+        <legend>{{ t("form.step.day") }}</legend>
+        <label class="field" data-native><span class="sr">{{ t("form.date") }}</span><input type="date" name="date" required></label>
+        <div class="days" data-days hidden>
+          <button class="days__nav" type="button" aria-label="{{ t('form.earlier') }}" data-dir="-1">{{ m.arrow() }}</button>
+          <div class="days__row"></div>
+          <button class="days__nav" type="button" aria-label="{{ t('form.later') }}" data-dir="1">{{ m.arrow() }}</button>
+        </div>
+      </fieldset>
+      <fieldset class="step">
+        <legend>{{ t("form.step.time") }}</legend>
+        <label class="field field--select" data-native><span class="sr">{{ t("form.time") }}</span>
+          <select name="time" required>
+            <option>{{ t("form.morning") }}</option>
+            <option>{{ t("form.afternoon") }}</option>
+            <option>{{ t("form.evening") }}</option>
+          </select>
+        </label>
+        <div class="slots" data-slots hidden></div>
+      </fieldset>
+      <fieldset class="step step--you">
+        <legend>{{ t("form.step.you") }}</legend>
+        <label class="field"><span>{{ t("form.name") }}</span><input type="text" name="name" autocomplete="name" maxlength="80" required></label>
+        <label class="field"><span>{{ t("form.phone") }}</span><input type="tel" name="phone" autocomplete="tel" inputmode="tel" maxlength="30" required></label>
+        <label class="field field--wide"><span>{{ t("form.note") }}</span><textarea name="note" rows="2" maxlength="1000"></textarea></label>
+      </fieldset>
       <input class="book__trap" type="text" name="company" tabindex="-1" autocomplete="off" aria-hidden="true">
-      <button class="btn field--wide" type="submit">{{ t("form.submit") }}{{ m.arrow() }}</button>
-      <div class="book__msg field--wide" role="status" hidden></div>
+      <div class="book__sum" data-sum aria-live="polite" hidden></div>
+      {% if preview %}<p class="book__try">{{ t("form.try") }}</p>{% endif %}
+      <button class="btn book__send" type="submit"{% if preview %} disabled{% endif %}>{{ t("form.submit") }}{{ m.arrow() }}</button>
+      <div class="book__msg" role="status" hidden></div>
     </form>
   </div>
 </section>

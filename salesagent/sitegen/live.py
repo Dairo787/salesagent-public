@@ -9,6 +9,7 @@ from __future__ import annotations
 
 import json
 import re
+from collections import Counter
 from typing import Any, Optional
 
 from sqlalchemy import delete, select
@@ -19,10 +20,14 @@ from salesagent.core.config import Settings
 from salesagent.core.events import log_event
 from salesagent.core.models import utcnow
 from salesagent.core.models import Business, Event, Fact, Identity, Site, SourceSnapshot
-from salesagent.sitegen.compose import _headline_size, has_photos, pick_headline, site_texts
+from salesagent.sitegen.compose import (
+    _headline_size, compose, has_photos, opening_photo, photo_free, pick_headline, site_texts, stock_images,
+)
+from salesagent.sitegen.content import Sources, detect_industry, treatment_name
+from salesagent.sitegen.leads import place_city, short_name
 from salesagent.sitegen.publish import remove_site
 from salesagent.sitegen.render import render
-from salesagent.sitegen.spec import Demo, SiteSpec
+from salesagent.sitegen.spec import Demo, Profile, SiteSpec
 
 BOOKING_PAGE = ("hero", "services", "cta", "visit")  # the booking page alone: who, what, book, where
 EMAIL = re.compile(r"[^\s@]+@[^\s@]+\.[^\s@]+")
@@ -50,10 +55,13 @@ def live_spec(spec: SiteSpec, endpoint: str, url: str, booking_only: bool = Fals
         if s.type == "hero" and (h := pick_headline(s.props.get("headline", ""), spec.business.name)) != s.props.get("headline"):
             s = s.model_copy(update={"props": {**s.props, "headline": h, "size": _headline_size(h)}})
         sections.append(s)
+    services = [x for x in spec.services if not x.example]  # example rows are for demos only
+    if not services:
+        sections = [s for s in sections if s.type != "services"]
     if booking_only:
         sections = sorted((s for s in sections if s.type in BOOKING_PAGE), key=lambda s: BOOKING_PAGE.index(s.type))
     return spec.model_copy(update={"mode": "live", "demo": Demo(), "booking_endpoint": endpoint, "url": url,
-                                   "sections": sections, "texts": site_texts(spec.texts)})
+                                   "sections": sections, "services": services, "texts": site_texts(spec.texts)})
 
 
 def go_live(session: Session, settings: Settings, s3: Any, handle: str, email: str, lang: str,
@@ -93,6 +101,42 @@ def go_live(session: Session, settings: Settings, s3: Any, handle: str, email: s
     log_event(session, "site.live", lead.id, slug=site.slug, booking_only=booking_only, domain=domain or "")
     session.commit()
     return spec.url
+
+
+def restyle(old: SiteSpec, address: str = "", used: Optional[Counter] = None) -> SiteSpec:
+    """The same demo, same facts and link, in today's design. Only for demos with stock photos.
+
+    `address` is the salon's Google address: it corrects a wrong city and is never shown.
+    """
+    b = old.business
+    city = place_city(b.city, address)
+    b = b.model_copy(update={"city": city, "name": short_name(b.name, city)})
+    trade = detect_industry(Sources(name=b.name, industry=b.industry, lang=b.lang, city=b.city, seed="", bio="",
+                                    captions=[], facts={}))
+    b = b.model_copy(update={"industry": trade})
+    services = [s if s.price else s.model_copy(update={"name": treatment_name(s.name)})
+                for s in old.services if not s.example]
+    profile = Profile(business=b, services=[s for s in services if s.name], hours=old.hours,
+                      images=stock_images(trade, b.handle or old.slug, used))
+    return photo_free(compose(profile, demo=old.demo)).model_copy(update={"slug": old.slug, "url": old.url})
+
+
+def restyle_demos(session: Session, settings: Settings, s3: Any) -> int:
+    """Refresh every online stock-photo demo. The lead's status, link and expiry date stay as they are."""
+    n, used = 0, Counter()  # from zero and in a fixed order, so running it twice gives the same pages
+    for site in session.scalars(select(Site).where(Site.status == "published").order_by(Site.id)).all():
+        old = SiteSpec.model_validate(site.spec)
+        if has_photos(old):
+            continue
+        lead = session.get(Business, site.business_id)
+        spec = restyle(old, lead.fact("address", "google_places") or "", used)
+        s3.put_object(Bucket=settings.r2_bucket, Key=f"{site.slug}/index.html", Body=render(spec).encode(),
+                      ContentType="text/html; charset=utf-8", CacheControl="public, max-age=300")
+        site.spec = spec.model_dump(mode="json")
+        used[opening_photo(site.spec["sections"])] += 1
+        session.commit()
+        n += 1
+    return n
 
 
 def _unpublish(s3: Any, settings: Settings, site: Site) -> str:

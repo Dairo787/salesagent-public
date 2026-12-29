@@ -5,7 +5,7 @@ import pytest
 
 from salesagent.core import status as st
 from salesagent.core.config import Settings
-from salesagent.core.models import Business, Site, utcnow
+from salesagent.core.models import Business, Fact, Site, utcnow
 from salesagent.sitegen.compose import DS, compose
 from salesagent.sitegen.live import LiveError, go_live
 from salesagent.sitegen.publish import expire_sites
@@ -167,3 +167,30 @@ def test_go_live_needs_their_photos_first(session):
     session.commit()
     with pytest.raises(LiveError, match="no photos yet"):
         go_live(session, SETTINGS, R2(), lead.ig_username, "o@x.dk", "da")
+
+
+def test_restyle_keeps_link_status_and_date_and_adds_nothing_private(session):
+    from salesagent.sitegen.compose import photo_free
+    from salesagent.sitegen.live import restyle_demos
+    from salesagent.sitegen.spec import Service, SiteSpec
+
+    lead, spec = _demo(session, "rosa-negle.json")
+    _demo(session, "maison-ondine.json")  # shows the owner's photos: left alone
+    site = session.query(Site).filter_by(business_id=lead.id).one()
+    old = photo_free(SiteSpec.model_validate(site.spec))
+    old.services.append(Service(name="12 Nail Road South"))  # older demos took any bio line for a treatment
+    site.spec = old.model_dump(mode="json")
+    session.commit()
+    before, s3 = site.expires_at, R2()
+    assert restyle_demos(session, SETTINGS, s3) == 1 and list(s3.store) == [f"{spec.slug}/index.html"]
+    page = s3.store[f"{spec.slug}/index.html"].decode()
+    assert f'content="https://salonside.dk/{spec.slug}/"' in page and spec.business.phone not in page and "Nail Road" not in page
+    assert (lead.status, site.status, site.expires_at, site.slug) == (st.REPLIED, "published", before, spec.slug)
+    session.add(Fact(business_id=lead.id, field="address", value="Testgade 1, 9000 Aalborg", source="google_places"))
+    session.commit()
+    session.expire(lead)
+    assert restyle_demos(session, SETTINGS, s3) == 1  # a wrong city is corrected, the address stays out
+    page = s3.store[f"{spec.slug}/index.html"].decode()
+    assert "Aalborg" in page and "Testgade" not in page
+    assert restyle_demos(session, SETTINGS, s3) == 1  # running it twice changes nothing more
+    assert s3.store[f"{spec.slug}/index.html"].decode() == page

@@ -39,6 +39,7 @@ class Service(BaseModel):
     price: str = ""  # already formatted, e.g. "450 kr."; empty = not known
     duration: str = ""
     group: str = ""
+    example: bool = False  # a usual treatment for the trade, shown in demos only and marked as an example
 
 
 class Review(BaseModel):

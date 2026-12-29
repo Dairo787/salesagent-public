@@ -1,12 +1,13 @@
 {
   "weights": {
     "palette": {
-      "paper": 3,
+      "cherry": 4,
       "blush": 3,
-      "porcelain": 2,
+      "lilac": 3,
       "sage": 2,
-      "noir": 1,
-      "midnight": 0
+      "apricot": 3,
+      "cocoa": 1,
+      "noir": 1
     },
     "voice": {
       "couture": 3,
@@ -25,12 +26,34 @@
     "en": {
       "category": "Nail studio",
       "services.title": "Treatments",
-      "gallery.title": "Recent work"
+      "gallery.title": "Recent work",
+      "hero.form": "New nails start here. Choose a treatment, find a day and send your request.",
+      "hero.url": "New nails start here. See the treatments and book your time online."
     },
     "da": {
       "category": "Neglestudie",
       "services.title": "Behandlinger",
-      "gallery.title": "Seneste arbejde"
+      "gallery.title": "Seneste arbejde",
+      "hero.form": "Nye negle starter her. Vælg en behandling, find en dag, og send din forespørgsel.",
+      "hero.url": "Nye negle starter her. Se behandlingerne, og book din tid online."
     }
+  },
+  "examples": {
+    "en": [
+      "Gel manicure",
+      "Classic manicure",
+      "Gel extensions",
+      "Infill",
+      "Nail art",
+      "Pedicure"
+    ],
+    "da": [
+      "Gelmanicure",
+      "Klassisk manicure",
+      "Forlængelse med gele",
+      "Opfyldning",
+      "Nail art",
+      "Pedicure"
+    ]
   }
 }

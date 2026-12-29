@@ -2,11 +2,12 @@
   "weights": {
     "palette": {
       "porcelain": 3,
-      "paper": 3,
+      "cocoa": 3,
+      "ocean": 2,
+      "paper": 2,
       "sage": 2,
-      "noir": 2,
-      "blush": 1,
-      "midnight": 1
+      "apricot": 1,
+      "noir": 1
     },
     "voice": {
       "modern": 3,
@@ -25,12 +26,34 @@
     "en": {
       "category": "Hair salon",
       "services.title": "Services",
-      "gallery.title": "Recent work"
+      "gallery.title": "Recent work",
+      "hero.form": "Your next hair appointment, sorted from your phone. Pick a day and send your request, even after closing time.",
+      "hero.url": "Your next hair appointment, sorted from your phone. See the services and book online, even after closing time."
     },
     "da": {
       "category": "Frisør",
       "services.title": "Behandlinger",
-      "gallery.title": "Seneste arbejde"
+      "gallery.title": "Seneste arbejde",
+      "hero.form": "Klar din næste frisørtid fra mobilen. Vælg en dag, og send din forespørgsel, også efter lukketid.",
+      "hero.url": "Klar din næste frisørtid fra mobilen. Se behandlingerne, og book online, også efter lukketid."
     }
+  },
+  "examples": {
+    "en": [
+      "Cut and finish",
+      "Colour",
+      "Highlights",
+      "Balayage",
+      "Blow-dry",
+      "Treatment"
+    ],
+    "da": [
+      "Klip og styling",
+      "Farve",
+      "Striber",
+      "Balayage",
+      "Føn",
+      "Hårkur"
+    ]
   }
 }

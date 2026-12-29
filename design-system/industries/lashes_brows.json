@@ -1,12 +1,12 @@
 {
   "weights": {
     "palette": {
+      "lilac": 3,
       "blush": 3,
-      "porcelain": 3,
-      "paper": 2,
-      "sage": 2,
-      "noir": 1,
-      "midnight": 0
+      "cocoa": 3,
+      "cherry": 1,
+      "porcelain": 1,
+      "noir": 1
     },
     "voice": {
       "salon": 3,
@@ -25,12 +25,34 @@
     "en": {
       "category": "Lash & brow studio",
       "services.title": "Treatments",
-      "gallery.title": "Recent work"
+      "gallery.title": "Recent work",
+      "hero.form": "Time for your lashes or brows? Pick a treatment, a day and a time, and send your request.",
+      "hero.url": "Time for your lashes or brows? See the treatments and book your time online."
     },
     "da": {
       "category": "Vipper & bryn",
       "services.title": "Behandlinger",
-      "gallery.title": "Seneste arbejde"
+      "gallery.title": "Seneste arbejde",
+      "hero.form": "Tid til vipper eller bryn? Vælg behandling, dag og tidspunkt, og send din forespørgsel.",
+      "hero.url": "Tid til vipper eller bryn? Se behandlingerne, og book din tid online."
     }
+  },
+  "examples": {
+    "en": [
+      "Classic lash extensions",
+      "Volume lashes",
+      "Lash lift and tint",
+      "Brow lamination",
+      "Brow shape and tint",
+      "Removal"
+    ],
+    "da": [
+      "Klassiske vipper",
+      "Volumevipper",
+      "Lash lift og farve",
+      "Brow lamination",
+      "Ret og farve af bryn",
+      "Aftagning"
+    ]
   }
 }

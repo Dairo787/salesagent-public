@@ -1,4 +1,4 @@
-// Serves demo sites from the R2 bucket: /lana-hair/ -> lana-hair/index.html, /lana-hair/img/x.webp -> the photo.
+// Serves demo sites from the R2 bucket: /nora-hair/ -> nora-hair/index.html, /nora-hair/img/x.webp -> the photo.
 // Uploads and expiry are done by `salesagent site-publish` / `site-expire`. The one write: buttons on the private
 // DM list (/queue/<key>/) store a small marker that `salesagent outreach-daily` reads the next morning, and the
 // demo request form on the company page stores requests/<time>-<handle>.json for `salesagent run-scheduled`.

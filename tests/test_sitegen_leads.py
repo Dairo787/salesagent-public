@@ -5,6 +5,7 @@ import io
 import json
 
 import httpx
+import pytest
 from PIL import Image as PILImage
 from PIL import ImageDraw
 
@@ -13,8 +14,8 @@ from salesagent.core.config import Settings
 from salesagent.core.models import Business as Lead
 from salesagent.core.models import Fact, Site, SourceSnapshot
 from salesagent.sitegen.assets import Photo, accent_from, drop_duplicates, measure
-from salesagent.sitegen.content import Sources, check_services, clean_text, services_from_bio, write_content
-from salesagent.sitegen.leads import alt_from_caption, build_sites, clean_name, hours_from_periods, preview_slug
+from salesagent.sitegen.content import Sources, check_services, clean_text, services_from_bio, treatment_name, write_content
+from salesagent.sitegen.leads import alt_from_caption, build_sites, clean_name, hours_from_periods, place_city, preview_slug, short_name, used_openings
 from salesagent.sitegen.spec import Service
 
 MIA_BIO = "✨ Manicure med shellac \n✨ Pedicure med Shellac \n✨ Bio Sculpture Gel \n✨ Lash Lift\n✨ Ring 12 34 56 78"
@@ -42,6 +43,40 @@ def test_names_and_alt_text_are_cleaned():
     assert clean_name("Nora Hair | Makeup | Lashes | Brows") == "Nora Hair"
     assert clean_name("🌷🌷MIA’s MANICURE & PEDICURE 🌷🌷") == "MIA’s MANICURE & PEDICURE"
     assert alt_from_caption("Christmas nails ideas 🎄🎄\n\n#christmasnails #manicure") == "Christmas nails ideas"
+
+
+def test_shown_name_is_what_would_stand_on_the_sign():
+    for raw, city, shown in [
+        ("Nora Beauty - Skønhedsklinik i Aarhus C", "Aarhus", "Nora Beauty"),
+        ("Nora Studio / Permanent Makeup and Lash Extensions", "Leeds", "Nora Studio"),
+        ("Nora Salon_ Nora Nail Bar (Kensington, London)", "London", "Nora Salon"),
+        ("Hair & Beauty v/Nora - N. Hansen", "Odense", "Hair & Beauty"),
+        ("Nora Lashes & Brows in Leeds", "Leeds", "Nora Lashes & Brows"),
+        ("Salon Nora ApS", "Odense", "Salon Nora"), ("Salon Nora ApS - Odense", "Odense", "Salon Nora"),
+        ("Nora \u0392eauty", "Leeds", "Nora Beauty"),  # Greek capital beta
+        # nothing to cut
+        ("Nora Nails Leeds", "Leeds", "Nora Nails Leeds"), ("High-end nails", "Leeds", "High-end nails"),
+        ("brow+testlab", "Leeds", "brow+testlab"), ("24/7 Barber", "Leeds", "24/7 Barber"), ("Νόρα", "Leeds", "Νόρα"),
+    ]:
+        assert short_name(raw, city) == shown and short_name(shown, city) == shown
+
+
+def test_city_follows_the_google_address():
+    assert place_city("København", "Testgade 1, 8000 Aarhus C") == "Aarhus"
+    assert place_city("København", "Testgade 1, 2500 København") == "København"
+    assert place_city("Beder", "Testgade 1, 8330 Aarhus") == "Beder"  # a town inside the area keeps its own name
+    assert place_city("Leeds", "1 Test St, Leeds LS1 1AA") == "Leeds" and place_city("Odense", "") == "Odense"
+
+
+def test_openings_of_other_demos_are_counted(session):
+    leads = [Lead(name=f"Nora {n}", ig_username=f"nora{n}") for n in range(3)]
+    session.add_all(leads)
+    session.flush()
+    spec = {"sections": [{"type": "hero", "props": {"image": "a"}}]}
+    for lead, status in zip(leads, ("published", "expired", "built")):
+        session.add(Site(business_id=lead.id, version=1, slug=lead.ig_username, spec=spec, status=status))
+    session.flush()
+    assert used_openings(session) == {"a": 2} and used_openings(session, leads[0].id) == {"a": 1}
 
 
 def test_preview_slug_is_readable_and_unique(session):
@@ -74,6 +109,17 @@ def test_claims_and_numbers_need_a_source():
 def test_services_from_bio_lines():
     names = [s.name for s in services_from_bio(MIA_BIO, "nails")]
     assert names == ["Manicure med shellac", "Pedicure med Shellac", "Bio Sculpture Gel", "Lash Lift"]
+
+
+@pytest.mark.parametrize("line, shown", [
+    ("Brow Lamination", "Brow Lamination"), ("LASHES", "Lashes"), ("CND Shellac", "CND Shellac"), ("BIAB", "BIAB"),
+    ("Brows&lashes", "Brows & lashes"), ("\U0001d67d\U0001d68a\U0001d692\U0001d695\U0001d69c", "Nails"),
+    ("12 Nail Road South", ""), ("Neglevej 4", ""), ("TOP LASH ARTIST", ""), ("Brand Ambassador lashbrand", ""),
+    ("Luxury Nail Salon", ""), ("Lashes by Test", ""), ("Vippetekniker", ""), ("Lashesbytest.lab", ""),
+    ("Avanceret hudpleje. Synlige resultater", ""), ("Kosmetolog/hudterapeut", ""),
+])
+def test_a_menu_row_is_a_treatment_in_plain_letters(line, shown):
+    assert treatment_name(line) == shown
 
 
 def _jpeg(color=(200, 120, 140), size=(1080, 1350), stripes=True, seed=0) -> bytes:
@@ -141,7 +187,6 @@ def test_industry_from_bio_and_hashtags():
 
 
 def test_ocr_spots_text_graphics():
-    import pytest
     pytest.importorskip("rapidocr_onnxruntime")
     from PIL import ImageFont
     from salesagent.sitegen.assets import TEXT_AREA_MAX, text_area
@@ -233,3 +278,16 @@ def test_demo_without_their_ok_has_no_photos_texts_or_contact(session, tmp_path)
     assert "Eksempelvej" not in html and "12 34 56 78" not in html and "tel:" not in html  # no contact
     assert "Negle med ro på" not in html and "Manicure og pedicure" not in html  # no copied texts
     assert "17:00" in html and "Mia" in html and "mia.onlinebooq.dk" in html  # facts and their booking link stay
+
+
+def test_trade_in_the_name_beats_the_category_google_gave():
+    from salesagent.sitegen.content import Sources, detect_industry
+
+    def trade(name, category):
+        return detect_industry(Sources(name=name, industry=category, lang="en", city="", seed="x", bio="", captions=[], facts={}))
+
+    assert trade("Nora Hair", "beauty") == "hair"
+    assert trade("Nora Hair", "barber") == "barber"  # hair is what barbers do too
+    assert trade("Nora Nails & Lashes", "beauty") == "beauty"
+    assert trade("Studio Nora", "nails") == "nails"
+    assert trade("Nora Skønhedsklinik", "nails") == "beauty"

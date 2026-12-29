@@ -1,10 +1,18 @@
 {# Shared building blocks. No business content lives here. #}
 {% macro arrow() -%}
-<svg class="arr" viewBox="0 0 16 16" width="14" height="14" aria-hidden="true"><path d="M3.5 12.5l9-9M5.5 3.5h7v7" fill="none" stroke="currentColor" stroke-width="1.5"/></svg>
+<svg class="arr" viewBox="0 0 16 16" width="14" height="14" aria-hidden="true"><path d="M2.5 8h11M9 3.5L13.5 8 9 12.5" fill="none" stroke="currentColor" stroke-width="1.6"/></svg>
+{%- endmacro %}
+
+{% macro tick() -%}
+<svg class="tick" viewBox="0 0 20 20" width="20" height="20" aria-hidden="true"><path d="M4 10.5l4 4 8-9" fill="none" stroke="currentColor" stroke-width="2"/></svg>
+{%- endmacro %}
+
+{% macro stars() -%}
+<svg class="stars" viewBox="0 0 100 20" width="90" height="18" fill="currentColor" aria-hidden="true">{% for w, o in ((100, 0.28), (star_fill, 1)) %}<svg width="{{ w }}" height="20" opacity="{{ o }}">{% for x in range(5) %}<path transform="translate({{ x * 20 }})" d="M10 1.8l2.5 5.3 5.8.7-4.3 4 1.1 5.7L10 14.7l-5.1 2.8L6 11.8l-4.3-4 5.8-.7z"/>{% endfor %}</svg>{% endfor %}</svg>
 {%- endmacro %}
 
 {% macro img(image, sizes="100vw", eager=false) -%}
-<img src="{{ image.src }}"{% if image|srcset %} srcset="{{ image|srcset }}" sizes="{{ sizes }}"{% endif %}{% if image.w and image.h %} width="{{ image.w }}" height="{{ image.h }}"{% endif %} alt="{{ image.alt or b.name }}" style="object-position:{{ (image.focal[0] * 100)|round|int }}% {{ (image.focal[1] * 100)|round|int }}%"{% if eager %} fetchpriority="high"{% else %} loading="lazy"{% endif %} decoding="async">
+<img src="{{ image.src }}"{% if image|srcset %} srcset="{{ image|srcset }}" sizes="{{ sizes }}"{% endif %}{% if image.w and image.h %} width="{{ image.w }}" height="{{ image.h }}"{% endif %} alt="{{ image.alt or b.name }}" style="object-position:{{ (image.focal[0] * 100)|round|int }}% {{ (image.focal[1] * 100)|round|int }}%"{% if eager %} fetchpriority="high"{% else %} loading="lazy" decoding="async"{% endif %}>
 {%- endmacro %}
 
 {% macro head(i, title) -%}
@@ -18,6 +26,45 @@
 {% if spec.action %}<a class="btn {{ cls }}" href="{{ spec.action.href }}" rel="noopener">{{ t("book." ~ spec.action.kind) }}{{ arrow() }}</a>{% endif %}
 {%- endmacro %}
 
+{% macro nav_name(x) -%}
+{{ gallery_title if x == "gallery" else t("services.title") if x == "services" else t("nav." ~ x) }}
+{%- endmacro %}
+
 {% macro place() -%}
 {{ t("category") }}{% if b.city %} · {{ b.city }}{% endif %}
+{%- endmacro %}
+
+{# "Open today 10:00-18:00", filled in by site.js from the opening hours. #}
+{% macro today() -%}
+{% if spec.hours %}<span class="today" data-today="{{ spec.hours|open_hours }}" data-open="{{ t('today.open') }}" data-closed="{{ t('today.closed') }}" hidden></span>{% endif %}
+{%- endmacro %}
+
+{% macro hero_text(s) -%}
+{% set is_name = s.props.headline == b.name %}
+<div class="hero__text">
+  <p class="label hero__label">{% if not is_name %}{{ b.name }} · {% endif %}{{ place() }}{% if b.founded %} · {{ t("est", year=b.founded) }}{% endif %}</p>
+  <h1 class="hero__title display" data-size="{{ s.props.size }}" style="--fit:{{ fit(s.props.headline) }}vw">{{ s.props.headline }}</h1>
+  <p class="hero__sub">{% if is_name and spec.texts.tagline %}{{ spec.texts.tagline }}{% elif spec.action and spec.action.kind in ("form", "url") %}{{ t("hero." ~ spec.action.kind) }}{% else %}{{ t("hero.contact") }}{% endif %}</p>
+  <div class="hero__foot">
+    {{ book() }}
+    {% if "services" in nav %}<a class="btn btn--ghost" href="#services">{{ t("hero.see", what=t("services.title")|lower) }}</a>{% elif "gallery" in nav %}<a class="btn btn--ghost" href="#gallery">{{ gallery_title if stock else t("hero.see_work") }}</a>{% endif %}
+  </div>
+  {% if rated or spec.hours %}
+  <p class="hero__facts">
+    {% if rated %}<span class="hero__rating">{{ stars() }}<b>{{ b.rating }}</b> {% if b.rating_count and b.rating_count != "0" %}{{ t("rating.count", count=b.rating_count) }}{% else %}{{ t("rating.none") }}{% endif %}</span>{% endif %}
+    {{ today() }}
+  </p>
+  {% endif %}
+</div>
+{%- endmacro %}
+
+{# The first step of a booking, already in the opening: the next open days. Needs JS and opening hours. #}
+{% macro quick() -%}
+{% if spec.action and spec.action.kind == "form" and spec.hours %}
+<div class="quick on-base" data-quick hidden>
+  <p class="quick__title">{{ t("quick.title") }}</p>
+  <div class="quick__days"></div>
+  <a class="quick__more" href="#book">{{ t("quick.more") }}{{ arrow() }}</a>
+</div>
+{% endif %}
 {%- endmacro %}

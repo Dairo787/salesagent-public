@@ -9,5 +9,6 @@ data/
 *.db-shm
 .DS_Store
 out/
+for-chatgpt/
 .env.*
 !.env.example

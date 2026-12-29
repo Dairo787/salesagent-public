@@ -1,41 +1,48 @@
 {
   "name": "atelier",
-  "about": "Editorial studio look: oversized type, hairline rules, generous space, photography first.",
+  "about": "Colour-led salon look: a deep tone, a light tint and a pop colour per palette; photography and booking first.",
   "palettes": {
-    "paper":     {"scheme": "light", "bg": "#F2EDE3", "surface": "#E7DFD0", "ink": "#1A1815", "muted": "#6A6358", "accent": "#A0492B", "img_filter": "none"},
-    "porcelain": {"scheme": "light", "bg": "#F5F4F0", "surface": "#E9E8E2", "ink": "#121416", "muted": "#5F6266", "accent": "#1F4D3F", "img_filter": "none"},
-    "blush":     {"scheme": "light", "bg": "#F4E7E1", "surface": "#EBD6CE", "ink": "#2B1B1D", "muted": "#775C5F", "accent": "#8A2D46", "img_filter": "none"},
-    "sage":      {"scheme": "light", "bg": "#E6E7DC", "surface": "#D7D9CA", "ink": "#1C231B", "muted": "#586052", "accent": "#445C2E", "img_filter": "none"},
-    "noir":      {"scheme": "dark",  "bg": "#100F0E", "surface": "#1B1917", "ink": "#EFE9DD", "muted": "#A39C90", "accent": "#C9A566", "img_filter": "saturate(.82) contrast(1.06)"},
-    "midnight":  {"scheme": "dark",  "bg": "#0F141B", "surface": "#18202A", "ink": "#E8EDF3", "muted": "#93A0AE", "accent": "#E8704A", "img_filter": "saturate(.9)"}
+    "cherry": {"scheme": "light", "bg": "#FFF7F6", "surface": "#FCE6E4", "ink": "#2C0E14", "muted": "#7A555B", "accent": "#B0163A", "deep": "#4F0C1E", "pop": "#FFC2C7"},
+    "blush": {"scheme": "light", "bg": "#FDF6F6", "surface": "#F6E1E3", "ink": "#2D1A20", "muted": "#75575E", "accent": "#A23A5E", "deep": "#5A2036", "pop": "#F4B8C6"},
+    "lilac": {"scheme": "light", "bg": "#FAF8FD", "surface": "#ECE5F6", "ink": "#211733", "muted": "#655A78", "accent": "#6A3FA6", "deep": "#32204F", "pop": "#D7C2F5"},
+    "sage": {"scheme": "light", "bg": "#F8FAF3", "surface": "#E6EEDA", "ink": "#17210F", "muted": "#56624A", "accent": "#3F6A2C", "deep": "#1F3518", "pop": "#CBE3A4"},
+    "porcelain": {"scheme": "light", "bg": "#F6F9F8", "surface": "#DFEBE6", "ink": "#0F1B18", "muted": "#50605A", "accent": "#0F5C4A", "deep": "#0B3A30", "pop": "#A9DCC8"},
+    "ocean": {"scheme": "light", "bg": "#F5F8FB", "surface": "#DFE9F3", "ink": "#0D1B2A", "muted": "#506274", "accent": "#1B5A96", "deep": "#0F2F50", "pop": "#A8D0F2"},
+    "cocoa": {"scheme": "light", "bg": "#FBF7F4", "surface": "#EFE3DA", "ink": "#26170F", "muted": "#6E594C", "accent": "#8A4A2A", "deep": "#3B2216", "pop": "#F0C29E"},
+    "apricot": {"scheme": "light", "bg": "#FFF8F2", "surface": "#FFE6D2", "ink": "#2A170C", "muted": "#775A47", "accent": "#B4481A", "deep": "#5B2410", "pop": "#FFC08F"},
+    "brick": {"scheme": "light", "bg": "#FAF6F3", "surface": "#EEE2DB", "ink": "#1F1210", "muted": "#6B5650", "accent": "#8E2A1E", "deep": "#3A110D", "pop": "#EDB7A4"},
+    "paper": {"scheme": "light", "bg": "#F7F7F5", "surface": "#E8E8E3", "ink": "#141414", "muted": "#5C5C58", "accent": "#3A3A36", "deep": "#161615", "pop": "#F0E2A8"},
+    "noir": {"scheme": "dark", "bg": "#131110", "surface": "#1E1C1A", "ink": "#F2EDE3", "muted": "#A9A196", "accent": "#D4AF6A", "deep": "#090807", "pop": "#D4AF6A"},
+    "midnight": {"scheme": "dark", "bg": "#0E1621", "surface": "#182433", "ink": "#E9EFF6", "muted": "#97A6B6", "accent": "#F0825A", "deep": "#080E16", "pop": "#F0825A"},
+    "racing": {"scheme": "dark", "bg": "#0D1B17", "surface": "#152A24", "ink": "#EAF2EC", "muted": "#96AAA0", "accent": "#D8B25C", "deep": "#07110E", "pop": "#D8B25C"}
   },
   "voices": {
-    "couture":   {"fonts": "bodoni-moda:400,400i,500|hanken-grotesk:400,500,600", "display": "'Bodoni Moda', 'Didot', 'Bodoni 72', serif", "body": "'Hanken Grotesk', system-ui, sans-serif", "weight": 400, "tracking": "-0.02em", "case": "none", "leading": 0.98, "scale": 1, "em": "italic"},
-    "editorial": {"fonts": "fraunces:300,300i,400|instrument-sans:400,500,600", "display": "'Fraunces', 'Iowan Old Style', Georgia, serif", "body": "'Instrument Sans', system-ui, sans-serif", "weight": 300, "tracking": "-0.035em", "case": "none", "leading": 0.96, "scale": 1, "em": "italic"},
-    "salon":     {"fonts": "instrument-serif:400,400i|schibsted-grotesk:400,500,600", "display": "'Instrument Serif', 'Times New Roman', serif", "body": "'Schibsted Grotesk', system-ui, sans-serif", "weight": 400, "tracking": "-0.02em", "case": "none", "leading": 0.94, "scale": 1.12, "em": "italic"},
-    "modern":    {"fonts": "bricolage-grotesque:400,500,600|instrument-sans:400,500,600", "display": "'Bricolage Grotesque', 'Helvetica Neue', Arial, sans-serif", "body": "'Instrument Sans', system-ui, sans-serif", "weight": 500, "tracking": "-0.045em", "case": "none", "leading": 0.92, "scale": 0.96, "em": "normal"},
-    "press":     {"fonts": "big-shoulders-display:600,700,800|barlow:400,500,600", "display": "'Big Shoulders Display', 'Arial Narrow', Impact, sans-serif", "body": "'Barlow', system-ui, sans-serif", "weight": 700, "tracking": "0em", "case": "uppercase", "leading": 0.88, "scale": 1.22, "em": "normal"}
+    "couture": {"fonts": "bodoni-moda:400,400i,500|hanken-grotesk:400,500,600", "display": "'Bodoni Moda', 'Didot', 'Bodoni 72', serif", "body": "'Hanken Grotesk', system-ui, sans-serif", "weight": 400, "tracking": "-0.02em", "case": "none", "leading": 1.0, "scale": 1, "em": "italic"},
+    "editorial": {"fonts": "gloock:400|instrument-sans:400,500,600", "display": "'Gloock', 'Iowan Old Style', Georgia, serif", "body": "'Instrument Sans', system-ui, sans-serif", "weight": 400, "tracking": "-0.02em", "case": "none", "leading": 1.02, "scale": 0.92, "em": "normal"},
+    "salon": {"fonts": "marcellus:400|figtree:400,500,600", "display": "'Marcellus', 'Optima', 'Times New Roman', serif", "body": "'Figtree', system-ui, sans-serif", "weight": 400, "tracking": "-0.015em", "case": "none", "leading": 1.04, "scale": 0.96, "em": "normal"},
+    "modern": {"fonts": "bricolage-grotesque:400,500,600|instrument-sans:400,500,600", "display": "'Bricolage Grotesque', 'Helvetica Neue', Arial, sans-serif", "body": "'Instrument Sans', system-ui, sans-serif", "weight": 500, "tracking": "-0.045em", "case": "none", "leading": 0.98, "scale": 0.9, "em": "normal"},
+    "press": {"fonts": "big-shoulders-display:600,700,800|barlow:400,500,600", "display": "'Big Shoulders Display', 'Arial Narrow', Impact, sans-serif", "body": "'Barlow', system-ui, sans-serif", "weight": 700, "tracking": "0em", "case": "uppercase", "leading": 0.92, "scale": 1.12, "em": "normal"}
   },
   "shapes": {
     "sharp": {"radius": "0px", "radius_btn": "0px", "arch": "0"},
-    "soft":  {"radius": "14px", "radius_btn": "999px", "arch": "0"},
-    "arch":  {"radius": "3px", "radius_btn": "999px", "arch": "1"}
+    "soft": {"radius": "20px", "radius_btn": "999px", "arch": "0"},
+    "arch": {"radius": "8px", "radius_btn": "999px", "arch": "1"}
   },
   "weights": {
-    "palette": {"paper": 3, "porcelain": 3, "blush": 2, "sage": 2, "noir": 2, "midnight": 1},
+    "palette": {"cherry": 1, "blush": 1, "lilac": 1, "sage": 1, "porcelain": 1, "ocean": 1, "cocoa": 1, "apricot": 1, "brick": 1, "paper": 1, "noir": 1, "midnight": 1, "racing": 1},
     "voice": {"couture": 2, "editorial": 3, "salon": 3, "modern": 3, "press": 1},
     "shape": {"sharp": 3, "soft": 2, "arch": 3},
-    "hero": {"cover": 3, "split": 3, "collage": 2, "type": 1},
-    "gallery": {"masonry": 3, "grid": 2, "strip": 2, "feature": 3, "duo": 2},
+    "hero": {"cover": 3, "split": 4, "collage": 3, "type": 1},
+    "gallery": {"masonry": 0, "grid": 2, "strip": 2, "feature": 4, "duo": 1},
     "arrangement": {"story": 3, "work": 3, "menu": 2},
     "heads": {"left": 3, "split": 3, "center": 2},
-    "index": {"num": 3, "roman": 1, "none": 2},
-    "cta_tone": {"ink": 2, "accent": 2},
-    "ticker": {"on": 2, "off": 3}
+    "index": {"none": 1},
+    "cta_tone": {"deep": 1},
+    "ticker": {"on": 1, "off": 2}
   },
   "arrangements": {
-    "story": ["hero", "ticker", "intro", "services", "gallery", "about", "reviews", "visit", "cta"],
-    "work":  ["hero", "gallery", "intro", "ticker", "services", "reviews", "about", "visit", "cta"],
-    "menu":  ["hero", "ticker", "services", "intro", "gallery", "about", "reviews", "visit", "cta"]
+    "story": ["hero", "ticker", "intro", "services", "gallery", "cta", "about", "reviews", "visit"],
+    "work": ["hero", "gallery", "intro", "ticker", "services", "cta", "reviews", "about", "visit"],
+    "menu": ["hero", "ticker", "services", "intro", "cta", "gallery", "about", "reviews", "visit"]
   }
 }

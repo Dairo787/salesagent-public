@@ -17,6 +17,7 @@ import base64
 import json
 import random
 import re
+import unicodedata
 from dataclasses import dataclass, field
 from typing import Any, Optional
 
@@ -53,7 +54,7 @@ INDUSTRY_WORDS = {
     "lashes_brows": "vipper vippe lash bryn brow lamination",
     "hair": "hair frisor balayage highlights blowout haircut keratin ombre hairstyl hairsalon klipning",
     "barber": "barber fade skaeg beard shave herreklip",
-    "beauty": "kosmetolog hudpleje skincare facial ansigtsbehandling hud skin peeling microneedling makeup",
+    "beauty": "skonhed kosmetolog hudpleje skincare facial ansigtsbehandling hud skin peeling microneedling makeup",
 }
 MIXED_SHARE = 0.4  # second industry this strong compared with the first: the studio does both
 COMMA_DECIMAL = {"da", "de", "sv", "no", "nl", "fr", "es", "it"}
@@ -62,6 +63,15 @@ NOT_A_SERVICE = re.compile(
     r"tid|time|bestil|follow|følg|folg|ring|call|sms|whatsapp)\b",
     re.I,
 )
+# A bio line can name a trade word and still be a job title, a shop, a person, an address or a slogan.
+NOT_A_TREATMENT = re.compile(
+    r"\b(artists?|ambassad\w*|speciali\w*|\w*terapeut\w*|therapists?|kosmetolog\w*|\w*tekniker\w*|technicians?|"
+    r"e[kx]spert\w*|salon|saloon|studio|boutique|butik|klinik|clinic|products?|produkter|since|siden|by|"
+    r"effektiv\w*|målrette\w*|resultat\w*|results?)\b"
+    r"|^\d+\w?\s|\b(road|street|avenue|lane)\b|(vej|gade|stræde|allé)\s+\d|\w\.\s?\w",
+    re.I,
+)
+_ACRONYM = re.compile(r"\b(biab|cnd|gelx|hd|ipl|pmu|smp|led|bb)\b", re.I)
 _EMOJI = re.compile(r"[^\w\s&'’+/.,()-]", re.UNICODE)
 _NUM = re.compile(r"\d+(?:[.,]\d+)?")
 
@@ -137,6 +147,16 @@ def check_services(services: list[Service], sources: str) -> list[Service]:
     return out[:16]
 
 
+def treatment_name(line: str) -> str:
+    """A bio line as a menu row in plain letters and calm capitals, or "" when it is not a treatment."""
+    name = re.sub(r"\s*&\s*", " & ", unicodedata.normalize("NFKC", line)).strip()
+    if NOT_A_TREATMENT.search(name):
+        return ""
+    if len(name) > 4 and name.isupper():
+        name = _ACRONYM.sub(lambda m: m[0].upper(), name.capitalize())
+    return name[:1].upper() + name[1:]
+
+
 def services_from_bio(bio: str, industry: str) -> list[Service]:
     """Service names from list-like bio lines ("🌷 •Manicure med shellac"), no prices."""
     words = " ".join(SERVICE_WORDS.values()).split()  # studios often do more than their Google category says
@@ -146,8 +166,9 @@ def services_from_bio(bio: str, industry: str) -> list[Service]:
         line = re.sub(r"\s+", " ", line).strip(" -–—.,/")
         low = fold(line)
         if (3 <= len(line) <= 40 and len(line.split()) < 5 and not NOT_A_SERVICE.search(line)
-                and any(w in low for w in words)):  # 5+ words is a sentence about the studio, not a service
-            out.append(Service(name=line[0].upper() + line[1:]))
+                and any(w in low for w in words)  # 5+ words is a sentence about the studio, not a service
+                and (name := treatment_name(line))):
+            out.append(Service(name=name))
     return check_services(out, bio) if len(out) >= 2 else []
 
 
@@ -160,7 +181,11 @@ def format_rating(value: Any, lang: str) -> str:
 
 
 def detect_industry(src: Sources) -> str:
-    """Most-mentioned industry in bio (counts triple) and captions; ties keep the discovery category."""
+    """The trade in the name ("Nora Hair"), else the most mentioned in bio (counts triple) and captions."""
+    named = [ind for ind, words in INDUSTRY_WORDS.items()
+             if re.search(rf"(?<![a-z0-9])({'|'.join(map(re.escape, words.split()))})", fold(src.name))]
+    if len(named) == 1 and {named[0], src.industry} != {"hair", "barber"}:
+        return named[0]
     text = " ".join([fold(src.bio)] * 3 + [fold(" ".join(src.captions))])
     scores = {ind: sum(len(re.findall(rf"(?<![a-z0-9]){re.escape(w)}", text)) for w in words.split())
               for ind, words in INDUSTRY_WORDS.items()}

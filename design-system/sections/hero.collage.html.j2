@@ -1,19 +1,12 @@
 {% import "_macros.html.j2" as m with context %}
-{% set is_name = s.props.headline == b.name %}
 <section class="hero hero--collage" data-s="hero">
   <div class="wrap hero__grid">
-    <div class="hero__text">
-      <p class="label hero__label">{% if not is_name %}{{ b.name }} — {% endif %}{{ m.place() }}</p>
-      <div>
-        <h1 class="hero__title display" data-size="{{ s.props.size }}" style="--fit:{{ fit(s.props.headline) }}vw">{{ s.props.headline }}</h1>
-        {% if is_name and spec.texts.tagline %}<p class="hero__sub">{{ spec.texts.tagline }}</p>{% endif %}
-        <div class="hero__foot">{{ m.book() }}</div>
-      </div>
-    </div>
+    {{ m.hero_text(s) }}
     <div class="hero__stack">
       {% for id in s.props.images %}
-      <figure class="frame{% if loop.first %} frame--arch{% endif %} hero__shot hero__shot--{{ loop.index }}">{{ m.img(spec.image(id), "(min-width: 900px) 34vw, 66vw", loop.first) }}</figure>
+      <figure class="frame{% if loop.first %} frame--arch{% endif %} hero__shot hero__shot--{{ loop.index }}">{{ m.img(spec.image(id), "(min-width: 900px) 34vw, 66vw", true) }}</figure>
       {% endfor %}
     </div>
+    {{ m.quick() }}
   </div>
 </section>

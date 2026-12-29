@@ -1,7 +1,6 @@
-.ticker{overflow:hidden;border-block:1px solid var(--line);padding-block:1rem}
+.ticker{overflow:hidden;background:var(--pop);color:var(--pop-ink);padding-block:1rem}
 .ticker__track{display:flex;width:max-content;animation:tick 48s linear infinite}
 .ticker ul{display:flex;flex:none}
-.ticker li{display:flex;align-items:center;font-size:calc(clamp(1.25rem,1rem + 1.4vw,2rem) * var(--scale));white-space:nowrap;padding-right:1.6rem}
-.ticker li::after{content:"";width:.34em;height:.34em;margin-left:1.6rem;border-radius:50%;background:var(--accent)}
+.ticker li{font-size:calc(1.35rem * var(--scale));white-space:nowrap;padding-inline:1.5rem;border-left:1px solid color-mix(in srgb,currentColor 35%,transparent)}
 @keyframes tick{to{transform:translateX(-50%)}}
 @media (prefers-reduced-motion:reduce){.ticker__track{animation:none}}

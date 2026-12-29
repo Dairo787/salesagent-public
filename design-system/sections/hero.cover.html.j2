@@ -1,14 +1,8 @@
 {% import "_macros.html.j2" as m with context %}
-{% set image = spec.image(s.props.image) %}
-{% set is_name = s.props.headline == b.name %}
-<section class="hero hero--cover" data-s="hero">
-  <figure class="hero__media">{{ m.img(image, "100vw", true) }}</figure>
+<section class="hero hero--cover on-deep" data-s="hero">
+  <figure class="hero__media">{{ m.img(spec.image(s.props.image), "100vw", true) }}</figure>
   <div class="wrap hero__body">
-    <p class="label hero__label">{% if not is_name %}{{ b.name }} — {% endif %}{{ m.place() }}</p>
-    <h1 class="hero__title display" data-size="{{ s.props.size }}" style="--fit:{{ fit(s.props.headline) }}vw">{{ s.props.headline }}</h1>
-    <div class="hero__foot">
-      {% if is_name and spec.texts.tagline %}<p class="hero__sub">{{ spec.texts.tagline }}</p>{% endif %}
-      {{ m.book("btn--light") }}
-    </div>
+    {{ m.hero_text(s) }}
+    {{ m.quick() }}
   </div>
 </section>

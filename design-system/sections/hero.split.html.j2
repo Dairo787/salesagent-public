@@ -1,19 +1,8 @@
 {% import "_macros.html.j2" as m with context %}
-{% set image = spec.image(s.props.image) %}
-{% set is_name = s.props.headline == b.name %}
-<section class="hero hero--split" data-s="hero">
-  <div class="wrap hero__grid">
-    <div class="hero__text">
-      <p class="label hero__label">{% if not is_name %}{{ b.name }} — {% endif %}{{ m.place() }}</p>
-      <div>
-        <h1 class="hero__title display" data-size="{{ s.props.size }}" style="--fit:{{ fit(s.props.headline) }}vw">{{ s.props.headline }}</h1>
-        {% if is_name and spec.texts.tagline %}<p class="hero__sub">{{ spec.texts.tagline }}</p>{% endif %}
-        <div class="hero__foot">{{ m.book() }}</div>
-      </div>
-    </div>
-    <div class="hero__side">
-      <figure class="frame frame--arch hero__media">{{ m.img(image, "(min-width: 900px) 40vw, 100vw", true) }}</figure>
-      <p class="label hero__cap">{% if b.handle %}<span>@{{ b.handle }}</span>{% endif %}{% if b.founded %}<span>{{ t("est", year=b.founded) }}</span>{% endif %}</p>
-    </div>
+<section class="hero hero--split on-deep" data-s="hero">
+  {{ m.hero_text(s) }}
+  <div class="hero__side">
+    <figure class="hero__media">{{ m.img(spec.image(s.props.image), "(min-width: 900px) 50vw, 100vw", true) }}</figure>
+    {{ m.quick() }}
   </div>
 </section>

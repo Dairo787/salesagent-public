@@ -1,8 +1,8 @@
 """Put demo sites online, and take them down again when they expire.
 
-Each site is one folder in a Cloudflare R2 bucket (`lana-hair/index.html`, `lana-hair/img/...`), uploaded
+Each site is one folder in a Cloudflare R2 bucket (`nora-hair/index.html`, `nora-hair/img/...`), uploaded
 on its own, so publishing one demo never touches the others. The Worker in `worker/` serves the bucket on
-the shared demo domain (`https://<domain>/lana-hair/`).
+the shared demo domain (`https://<domain>/nora-hair/`).
 """
 
 from __future__ import annotations

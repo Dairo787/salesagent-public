@@ -1,3 +1,7 @@
+.gallery__top{display:flex;flex-wrap:wrap;align-items:end;justify-content:space-between;gap:.75rem 2rem;margin-bottom:clamp(1.5rem,3vw,2.5rem)}
+.gallery__top .head{margin-bottom:0}
+.gallery__note{color:var(--muted);font-size:.95rem}
+[data-heads=center] .gallery__top{flex-direction:column;align-items:center;text-align:center}
 .gal{--gg:var(--g)}
 .gal__item{margin:0}
 @media (hover:hover){.gal__item img{transition:transform 1.2s var(--ease)}.js .gal__item.is-in:hover img{transform:scale(1.04)}}

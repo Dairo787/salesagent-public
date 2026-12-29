@@ -330,6 +330,21 @@ def site_publish(
     console.print(table)
 
 
+@app.command("site-restyle")
+def site_restyle() -> None:
+    """Give every online demo with example photos the current design; links, dates and lead status stay."""
+    from salesagent.sitegen.live import restyle_demos
+    from salesagent.sitegen.publish import make_r2
+
+    settings = get_settings()
+    s3 = make_r2(settings)
+    if s3 is None:
+        console.print("[red]Set the R2 keys in .env first.[/red]")
+        raise typer.Exit(1)
+    with session_scope() as s:
+        console.print(f"Restyled {restyle_demos(s, settings, s3)} demos.")  # no names: job logs are public
+
+
 @app.command("site-expire")
 def site_expire() -> None:
     """Take down demos past their expiry date (DEMO_DAYS after they were built)."""

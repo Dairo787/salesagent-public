@@ -18,16 +18,19 @@ import json
 import random
 import re
 import unicodedata
+from collections import Counter
 from functools import lru_cache
 from pathlib import Path
 from typing import Optional
 
-from salesagent.sitegen.spec import Action, Demo, Design, Image, Profile, Section, SiteSpec, Texts
+from salesagent.sitegen.spec import Action, Business, Demo, Design, Image, Profile, Section, Service, SiteSpec, Texts
 
 DS = Path(__file__).resolve().parents[2] / "design-system"
 MIN_QUALITY = 0.4
-MAX_GALLERY = 12
-GRID_COUNTS = (12, 8, 6, 4)
+MAX_GALLERY = 8
+GRID_COUNTS = (8, 6, 4)
+MENU_ROWS = 6
+MIN_RATING, MIN_REVIEWS = 4.3, 5  # below this a rating does not help the salon: leave it out
 
 
 @lru_cache
@@ -80,8 +83,17 @@ def fit_accent(accent: str, bg: str, target: float = 4.5) -> str:
     return out
 
 
+def _tone(hex_: str, lightness: float) -> str:
+    h, _, s = colorsys.rgb_to_hls(*_rgb(hex_))
+    return _hex(colorsys.hls_to_rgb(h, lightness, min(s, 0.6)))
+
+
 def resolve_colors(palette: dict, accent: str = "") -> dict[str, str]:
-    bg, ink = palette["bg"], palette["ink"]
+    bg, ink, deep, pop = (palette[k] for k in ("bg", "ink", "deep", "pop"))
+    if _HEX.match(accent or ""):  # a brand colour sets the dark and the pop tone too, so the page stays one family
+        if palette["scheme"] == "light":
+            deep = _tone(accent, 0.15)
+        pop = fit_accent(_tone(accent, 0.8), deep, 7)
     acc = fit_accent(accent if _HEX.match(accent or "") else palette["accent"], bg)
     return {
         "scheme": palette["scheme"],
@@ -92,6 +104,10 @@ def resolve_colors(palette: dict, accent: str = "") -> dict[str, str]:
         "line": _mix(bg, ink, 0.16),
         "accent": acc,
         "accent_ink": max((bg, ink, "#FFFFFF", "#111111"), key=lambda c: contrast(c, acc)),
+        "deep": deep,
+        "on_deep": max((bg, ink, "#FFFFFF"), key=lambda c: contrast(c, deep)),
+        "pop": pop,
+        "pop_ink": max((deep, "#111111", "#FFFFFF"), key=lambda c: contrast(c, pop)),
         "img_filter": palette.get("img_filter", "none"),
     }
 
@@ -111,6 +127,19 @@ def _pick(seed: str, axis: str, weights: dict[str, float], pin: str = "") -> str
 
 def _only(weights: dict[str, float], allowed: set[str]) -> dict[str, float]:
     return {k: w for k, w in weights.items() if k in allowed}
+
+
+def rating_helps(b: Business) -> bool:
+    return bool(b.rating and b.rating_source) and float(b.rating.replace(",", ".")) >= MIN_RATING and (
+        not b.rating_count or int(b.rating_count) >= MIN_REVIEWS)
+
+
+def with_examples(services: list[Service], industry: str, lang: str) -> list[Service]:
+    """Fill a short menu up to MENU_ROWS with usual treatments for the trade, each marked as an example."""
+    names = load_industry(industry).get("examples", {})
+    known = {w for s in services for w in re.findall(r"\w{4,}", s.name.lower())}
+    extra = [n for n in names.get(lang) or names.get("en", []) if not known & set(re.findall(r"\w{4,}", n.lower()))]
+    return services + [Service(name=n, example=True) for n in extra[: max(0, MENU_ROWS - len(services))]]
 
 
 def slugify(text: str) -> str:
@@ -181,7 +210,8 @@ def compose(
     pins = profile.design
 
     def weights(axis: str) -> dict[str, float]:
-        return {k: w * ind.get(axis, {}).get(k, 1) for k, w in th["weights"][axis].items()}
+        trade = ind.get(axis)  # a trade that lists an axis gets only the options it lists
+        return {k: w * (trade.get(k, 0) if trade else 1) for k, w in th["weights"][axis].items()}
 
     def pick(axis: str, allowed: Optional[set[str]] = None) -> str:
         w = weights(axis)
@@ -198,7 +228,8 @@ def compose(
     hero_ok = {"type"}
     if any(i.quality >= 0.5 and _wide_enough(i, 800) for i in pool):
         hero_ok.add("split")
-    if any(i.quality >= 0.7 and _wide_enough(i, 1400) for i in pool):
+    wide = [i for i in pool if i.quality >= 0.7 and i.ratio >= 1.2 and _wide_enough(i, 1400)]
+    if wide:  # a portrait photo loses most of itself in a full-width opening
         hero_ok.add("cover")
     collage_pool = [i for i in pool if i.quality >= 0.6 and _wide_enough(i, 700)]
     if len(collage_pool) >= 3 and len(pool) >= 5:
@@ -210,16 +241,15 @@ def compose(
     headline = pick_headline(profile.texts.tagline, b.name)
     hero_props: dict = {"headline": headline, "size": _headline_size(headline)}
     if hero == "cover":
-        img = next(i for i in pool if i.quality >= 0.7 and _wide_enough(i, 1400))
-        hero_props["image"] = img.id
-        used.add(img.id)
+        hero_props["image"] = wide[0].id
+        used.add(wide[0].id)
     elif hero == "split":
         ok = [i for i in pool if i.quality >= 0.5 and _wide_enough(i, 800)]
-        img = next((i for i in ok if i.ratio < 1), ok[0])  # a portrait fills the tall slot best
+        img = next((i for i in ok if i.ratio <= 1), ok[0])  # a portrait or square photo fills the tall slot best
         hero_props["image"] = img.id
         used.add(img.id)
     elif hero == "collage":
-        main = next((i for i in collage_pool if i.ratio < 1), collage_pool[0])
+        main = next((i for i in collage_pool if i.ratio <= 1), collage_pool[0])
         rest = [i for i in collage_pool if i.id != main.id][:2]
         hero_props["images"] = [main.id] + [i.id for i in rest]
         used.update(hero_props["images"])
@@ -233,7 +263,11 @@ def compose(
         if about_img:
             used.add(about_img.id)
 
-    gal = [i for i in pool if i.id not in used][:MAX_GALLERY]
+    free = [i for i in pool if i.id not in used]
+    side = next((i for i in free if i.ratio < 1), None) if len(free) >= 6 else None  # photo beside the price list
+    if side:
+        used.add(side.id)
+    gal = [i for i in free if i.id not in used][:MAX_GALLERY]
     n = len(gal)
     gal_ok: set[str] = set()
     if 2 <= n <= 3:
@@ -242,10 +276,8 @@ def compose(
         gal_ok.add("strip")
     if n >= 4:
         gal_ok.add("grid")
-    if 5 <= n <= 7:
-        gal_ok.add("feature")
     if n >= 5:
-        gal_ok.add("masonry")
+        gal_ok |= {"feature", "masonry"}
     gallery = pick("gallery", gal_ok) if gal_ok else ""
     if gallery == "duo":
         gal = gal[:2]
@@ -257,6 +289,8 @@ def compose(
 
     # ---- services
     sv = profile.services
+    if mode == "demo":
+        sv = with_examples(sv, b.industry, b.lang)
     priced = sum(1 for s in sv if s.price)
     services = ""
     if sv:
@@ -268,6 +302,7 @@ def compose(
             services = "list"
 
     reviews = [r for r in profile.reviews if r.text and r.author and r.source][:3]
+    rated = rating_helps(b)
     contact = resolve_action(b)
     # Booking request form: shown in demos (as a preview that sends nothing) and on live
     # sites that have somewhere to send it. A business with its own booking system keeps it.
@@ -275,7 +310,8 @@ def compose(
     action = Action(kind="form", href="#book") if form else contact
     has_visit = bool(b.address or profile.hours or b.phone or b.email)
 
-    ticker_items = [s.name for s in sv][:8] if len(sv) >= 4 else []
+    ticker_items = [s.name for s in sv if not s.example][:8]
+    ticker_items = ticker_items if len(ticker_items) >= 4 else []
     ticker = bool(ticker_items) and pick("ticker") == "on"
 
     arr_ok = {"story"}
@@ -292,7 +328,9 @@ def compose(
         "hero": Section(type="hero", variant=hero, props=hero_props),
         "ticker": Section(type="ticker", variant="line", props={"items": ticker_items}) if ticker else None,
         "intro": Section(type="intro", variant="statement") if profile.texts.intro else None,
-        "services": Section(type="services", variant=services) if services else None,
+        "services": Section(type="services", variant=services, props={"image": side.id} if side else {})
+        if services
+        else None,
         "gallery": Section(type="gallery", variant=gallery, props={"images": [i.id for i in gal]})
         if gallery
         else None,
@@ -305,7 +343,7 @@ def compose(
         )
         if profile.texts.about
         else None,
-        "reviews": Section(type="reviews", variant="quotes") if reviews else None,
+        "reviews": Section(type="reviews", variant="quotes") if reviews or rated else None,
         "visit": Section(type="visit", variant="card") if has_visit else None,
         "cta": Section(type="cta", variant="form" if form else "band", props={"tone": pick("cta_tone")})
         if action
@@ -346,23 +384,43 @@ def compose(
 # Their bio texts and their clients' review quotes are theirs; their photos too. Until they say yes, a demo shows
 # free Unsplash stock photos (Unsplash License: commercial use, no credit needed) plus facts only: name, city,
 # services and prices, opening hours, Google rating.
-NOT_WITHOUT_OK = {"intro", "about", "reviews"}
+NOT_WITHOUT_OK = {"intro", "about"}
 STOCK = "stock:unsplash"
 
 
-def stock_images(industry: str) -> list[Image]:
-    """Example photos for the trade, served from Unsplash's own image CDN (nothing to store or upload)."""
-    stock = json.loads((DS / "stock.json").read_text())
+def stock_images(industry: str, seed: str = "", used: Optional[Counter] = None) -> list[Image]:
+    """Example photos for the trade, served from Unsplash's own image CDN (nothing to store or upload).
+
+    The order depends on the business; `used` counts the photos other demos open with (see opening_photo),
+    and the least used ones come first, so an opening photo repeats only when the pool runs out.
+    """
+    stock = load_json("stock.json")
+    photos = list(stock.get(industry) or stock["beauty"])
+    random.Random(f"{seed}:stock").shuffle(photos)
+    fit = sorted((x for x in photos if x.get("hero")), key=lambda x: (used or {}).get(x["id"], 0))  # stable
+    # a few candidates of each shape may open the page; the rest mix into the gallery with the other photos
+    tall = [x for x in fit if x["w"] <= x["h"]][:3]
+    openers = tall + [x for x in fit if x["w"] > x["h"]][:1]
+    photos = openers + [x for x in photos if x not in openers]
     base = "https://images.unsplash.com/photo-{}?q=75&auto=format&w="
     return [Image(id=x["id"], src=base.format(x["photo"]) + "800", src_template=base.format(x["photo"]) + "{w}",
-                  w=x["w"], h=x["h"], alt=x["alt"], kind=x["kind"], quality=0.9, source=STOCK,
-                  credit=f"https://unsplash.com/photos/{x['id']}")
-            for x in stock.get(industry) or stock["beauty"]]
+                  w=x["w"], h=x["h"], alt=x["alt"], kind=x["kind"], quality=0.95 if x in openers else 0.65, source=STOCK,
+                  credit=f"https://unsplash.com/photos/{x['id']}",
+                  focal=(0.5, x.get("y", 0.5)))  # where the face or the hands are, for wide crops
+            for x in photos]
+
+
+def opening_photo(sections: list[dict]) -> str:
+    """The id of the photo the page opens with, or "". Takes the sections as stored in the database."""
+    p = next((s["props"] for s in sections or [] if s["type"] == "hero"), {})
+    return p.get("image") or next(iter(p.get("images", [])), "")
 
 
 def photo_free(spec: SiteSpec) -> SiteSpec:
     """The demo with stock photos and without the owner's photos, texts, reviews, phone, address or email."""
-    stock = stock_images(spec.business.industry)
+    b = spec.business
+    stock = spec.images if all(i.source == STOCK for i in spec.images) and spec.images else stock_images(
+        b.industry, b.handle or b.name)
     swap = {i.id: stock[k % len(stock)].id for k, i in enumerate(spec.images)}  # same layout, example photos
 
     def props(p: dict) -> dict:
@@ -373,10 +431,10 @@ def photo_free(spec: SiteSpec) -> SiteSpec:
             p["images"] = list(dict.fromkeys(swap.get(i, i) for i in p["images"]))
         return p
 
-    b = spec.business.model_copy(update={"address": "", "phone": "", "whatsapp": "", "email": ""})
+    b = b.model_copy(update={"address": "", "phone": "", "whatsapp": "", "email": ""})
     sections = []
     for s in spec.sections:
-        if s.type in NOT_WITHOUT_OK or (s.type == "visit" and not spec.hours):
+        if s.type in NOT_WITHOUT_OK or (s.type == "visit" and not spec.hours) or (s.type == "reviews" and not rating_helps(b)):
             continue
         s = s.model_copy(update={"props": props(s.props)})
         if s.type == "hero":  # their tagline is their text: the name replaces it

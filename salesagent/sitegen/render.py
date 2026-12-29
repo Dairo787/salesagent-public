@@ -14,11 +14,11 @@ from urllib.parse import quote_plus
 from jinja2 import Environment, FileSystemLoader, StrictUndefined
 from markupsafe import Markup
 
-from salesagent.sitegen.compose import DS, load_industry, load_json
+from salesagent.sitegen.compose import DS, STOCK, load_industry, load_json, rating_helps, resolve_colors
 from salesagent.sitegen.spec import Image, SiteSpec
 
 SRCSET_WIDTHS = (480, 800, 1200, 1600, 2000)
-HEADED = {"services", "gallery", "about", "reviews", "visit"}  # sections that show a numbered heading
+HEADED = {"services", "gallery", "about", "visit"}  # sections that show a numbered heading
 NAV = ("services", "gallery", "about", "visit")
 ROMAN = ["I", "II", "III", "IV", "V", "VI", "VII", "VIII"]
 
@@ -50,7 +50,11 @@ def _translator(spec: SiteSpec):
     def day(code: str) -> str:
         return next(p["days"][code] for p in packs if "days" in p)
 
-    return t, day
+    def long_date(iso: str) -> str:  # "2027-01-28" -> "28 January 2027"
+        y, m, d = iso.split("-")
+        return next(p["date"].format(d=int(d), month=p["months"][int(m) - 1], y=y) for p in packs if "months" in p)
+
+    return t, day, long_date
 
 
 _env = Environment(
@@ -87,14 +91,20 @@ def open_hours(hours: list) -> str:
     return json.dumps({h.day: [h.open, h.close] for h in hours if not h.closed and h.open and h.close})
 
 
+def star_fill(rating: str) -> float:
+    """How far to fill the five stars, in the drawing's 0..100 units: 4.3 -> 86."""
+    return round(min(5.0, float(rating.replace(",", ".") or 0)) * 20, 1)
+
+
 _env.filters["grouped"] = grouped
 _env.filters["open_hours"] = open_hours
 _env.globals["fit"] = fit
 
 
 def render(spec: SiteSpec) -> str:
+    b = spec.business
     th = load_json(f"themes/{spec.design.theme}.json")
-    t, day = _translator(spec)
+    t, day, long_date = _translator(spec)
 
     numbers: dict[int, str] = {}
     count = 0
@@ -108,12 +118,18 @@ def render(spec: SiteSpec) -> str:
         (DS / rel).read_text(encoding="utf-8")
         for rel in ["base.css", *[f"sections/{x}.css" for x in types]]
     )
+    stock = any(i.source == STOCK for i in spec.images)
     present = {s.type for s in spec.sections}
     return _env.get_template("base.html.j2").render(
         spec=spec,
-        b=spec.business,
+        b=b,
         d=spec.design,
-        c=spec.design.colors,
+        c={**resolve_colors(th["palettes"][spec.design.palette]), **spec.design.colors},  # older specs lack newer roles
+        rated=rating_helps(b),
+        stock=stock,
+        # "Recent work" would claim the example photos as theirs
+        gallery_title=t("gallery.stock" if stock else "gallery.title"),
+        star_fill=star_fill(b.rating),
         voice=th["voices"][spec.design.voice],
         shape=th["shapes"][spec.design.shape],
         sections=list(enumerate(spec.sections)),
@@ -121,6 +137,7 @@ def render(spec: SiteSpec) -> str:
         nav=[x for x in NAV if x in present],
         t=t,
         day=day,
+        long_date=long_date,
         css=Markup(css),
         js=Markup((DS / "site.js").read_text(encoding="utf-8")),
         year=date.today().year,

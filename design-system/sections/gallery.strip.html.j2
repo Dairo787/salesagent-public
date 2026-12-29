@@ -1,10 +1,13 @@
 {% import "_macros.html.j2" as m with context %}
-<section class="sec sec--wide gallery" id="gallery">
-  <div class="wrap">{{ m.head(i, t("gallery.title")) }}</div>
-  <div class="{% if "strip" != "strip" %}wrap {% endif %}gal gal--strip" data-n="{{ s.props.images|length }}">
+<section class="sec sec--tint gallery" id="gallery">
+  <div class="wrap gallery__top">
+    {{ m.head(i, gallery_title) }}
+    <p class="gallery__note">{% if stock %}{{ t("gallery.example") }}{% elif b.handle %}<a class="link" href="https://instagram.com/{{ b.handle }}" rel="noopener">{{ t("gallery.more") }}{{ m.arrow() }}</a>{% endif %}</p>
+  </div>
+  <div class="gal gal--strip" data-n="{{ s.props.images|length }}">
     {% for id in s.props.images %}
     {% set image = spec.image(id) %}
-    <figure class="frame gal__item" data-reveal style="--d:{{ [loop.index0 % 4 * 70, 210]|min }}ms{% if "strip" == "masonry" %};aspect-ratio:{{ [[image.ratio, 0.68]|max, 1.4]|min|round(3) }}{% endif %}">{{ m.img(image, "(min-width: 900px) 34vw, 72vw" if "strip" in ("strip", "duo") else "(min-width: 900px) 34vw, 50vw") }}</figure>
+    <figure class="frame gal__item" data-reveal style="--d:{{ [loop.index0 % 4 * 70, 210]|min }}ms">{{ m.img(image, "(min-width: 900px) 34vw, 72vw") }}</figure>
     {% endfor %}
   </div>
 </section>

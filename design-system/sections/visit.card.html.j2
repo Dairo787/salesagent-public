@@ -1,33 +1,36 @@
 {% import "_macros.html.j2" as m with context %}
-<section class="sec visit" id="visit">
-  <div class="wrap sec__grid">
+{% set todo = spec.mode == "demo" and not spec.sample and not b.address %}
+<section class="sec sec--tint visit" id="visit">
+  <div class="wrap">
     {{ m.head(i, t("visit.title")) }}
-    <div class="sec__body visit__grid">
-      {% if b.address %}
-      <div class="visit__col" data-reveal>
-        <h3 class="label">{{ t("visit.address") }}</h3>
-        <p class="visit__big display">{{ b.address }}</p>
-        <a class="link" href="https://www.google.com/maps/search/?api=1&query={{ (b.name ~ ' ' ~ b.address)|urlq }}" rel="noopener">{{ t("visit.directions") }}{{ m.arrow() }}</a>
-      </div>
-      {% endif %}
+    <div class="visit__grid">
       {% if spec.hours %}
       <div class="visit__col" data-reveal>
-        <h3 class="label">{{ t("visit.hours") }}</h3>
+        <h3 class="visit__h">{{ t("visit.hours") }}</h3>
         <dl class="hours">
           {% for h in spec.hours %}
-          <div><dt>{{ day(h.day) }}</dt><dd>{% if h.closed or not h.open %}{{ t("visit.closed") }}{% else %}{{ h.open }}–{{ h.close }}{% endif %}</dd></div>
+          <div data-day="{{ h.day }}"><dt>{{ day(h.day) }}</dt><dd>{% if h.closed or not h.open %}{{ t("visit.closed") }}{% else %}{{ h.open }}–{{ h.close }}{% endif %}</dd></div>
           {% endfor %}
         </dl>
       </div>
       {% endif %}
-      {% if b.phone or b.email or b.handle %}
-      <div class="visit__col" data-reveal>
-        <h3 class="label">{{ t("visit.contact") }}</h3>
+      {% if b.address or todo or b.phone or b.email or b.handle %}
+      <div class="visit__col visit__where{% if todo %} visit__where--todo{% endif %}" data-reveal>
+        {% if b.address %}
+        <h3 class="visit__h">{{ t("visit.address") }}</h3>
+        <p class="visit__big display">{{ b.address }}</p>
+        <a class="btn" href="https://www.google.com/maps/search/?api=1&query={{ (b.name ~ ' ' ~ b.address)|urlq }}" rel="noopener">{{ t("visit.directions") }}{{ m.arrow() }}</a>
+        {% elif todo %}
+        <p class="visit__big display">{{ b.city or b.name }}</p>
+        <p class="visit__todo"><b>{{ t("visit.placeholder.title") }}</b><br>{{ t("visit.placeholder.text") }}</p>
+        {% endif %}
+        {% if b.phone or b.email or b.handle %}
         <ul class="visit__links">
           {% if b.phone %}<li><a href="tel:{{ b.phone|replace(' ', '') }}">{{ b.phone }}</a></li>{% endif %}
           {% if b.email %}<li><a href="mailto:{{ b.email }}">{{ b.email }}</a></li>{% endif %}
           {% if b.handle %}<li><a href="https://instagram.com/{{ b.handle }}" rel="noopener">@{{ b.handle }}</a></li>{% endif %}
         </ul>
+        {% endif %}
       </div>
       {% endif %}
     </div>

@@ -1,12 +1,12 @@
 {
   "weights": {
     "palette": {
-      "noir": 4,
-      "midnight": 3,
-      "paper": 2,
-      "porcelain": 1,
-      "sage": 1,
-      "blush": 0
+      "racing": 3,
+      "noir": 3,
+      "midnight": 2,
+      "brick": 3,
+      "ocean": 1,
+      "paper": 1
     },
     "voice": {
       "press": 4,
@@ -25,12 +25,34 @@
     "en": {
       "category": "Barbershop",
       "services.title": "Cuts & shaves",
-      "gallery.title": "From the chair"
+      "gallery.title": "From the chair",
+      "hero.form": "Due a trim? Pick a day and a time and send your request. No phone call needed.",
+      "hero.url": "Due a trim? See the services and book your chair online. No phone call needed."
     },
     "da": {
       "category": "Barber",
       "services.title": "Klip & barbering",
-      "gallery.title": "Fra stolen"
+      "gallery.title": "Fra stolen",
+      "hero.form": "Trænger du til en klipning? Vælg dag og tidspunkt, og send din forespørgsel. Du behøver ikke ringe.",
+      "hero.url": "Trænger du til en klipning? Se, hvad vi laver, og book din tid online. Du behøver ikke ringe."
     }
+  },
+  "examples": {
+    "en": [
+      "Haircut",
+      "Skin fade",
+      "Beard trim",
+      "Haircut and beard",
+      "Hot towel shave",
+      "Kids' cut"
+    ],
+    "da": [
+      "Herreklip",
+      "Skin fade",
+      "Skægtrim",
+      "Klip og skæg",
+      "Barbering med varmt håndklæde",
+      "Børneklip"
+    ]
   }
 }

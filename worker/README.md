@@ -1,6 +1,6 @@
 # Demo server (Cloudflare Worker)
 
-Serves the demo sites stored in the R2 bucket `demos` on one shared domain: `https://<domain>/lana-hair/`.
+Serves the demo sites stored in the R2 bucket `demos` on one shared domain: `https://<domain>/nora-hair/`.
 Every demo is a folder in the bucket; `salesagent site-publish` uploads one, `salesagent site-expire` removes
 expired ones. This Worker only reads, and adds `noindex` so demos never appear in search results.
 

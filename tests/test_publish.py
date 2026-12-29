@@ -38,48 +38,48 @@ def _site_dir(tmp_path, slug, photos=("a-480.webp",)):
 
 def test_upload_sends_page_and_photos_and_drops_old_files(tmp_path):
     r2 = FakeR2()
-    r2.objects["lana-hair/img/old-480.webp"] = "image/webp"
-    r2.objects["lana-hairdresser/index.html"] = "text/html"  # another demo whose name starts the same
-    assert upload_site(r2, "demos", _site_dir(tmp_path, "lana-hair"), "lana-hair") == 2
-    assert r2.objects == {"lana-hair/index.html": "text/html; charset=utf-8", "lana-hair/img/a-480.webp": "image/webp",
-                          "lana-hairdresser/index.html": "text/html"}  # spec.json stays private
+    r2.objects["nora-hair/img/old-480.webp"] = "image/webp"
+    r2.objects["nora-hairdresser/index.html"] = "text/html"  # another demo whose name starts the same
+    assert upload_site(r2, "demos", _site_dir(tmp_path, "nora-hair"), "nora-hair") == 2
+    assert r2.objects == {"nora-hair/index.html": "text/html; charset=utf-8", "nora-hair/img/a-480.webp": "image/webp",
+                          "nora-hairdresser/index.html": "text/html"}  # spec.json stays private
 
 
 def test_publish_and_expire(session, tmp_path):
     settings = Settings(site_base_url="https://demo.test/")
-    lead = Lead(name="Lana Hair", ig_username="lana")
+    lead = Lead(name="Nora Hair", ig_username="nora")
     session.add(lead)
     session.flush()
-    old = Site(business_id=lead.id, version=1, slug="lana-hair", status="published", spec={},
+    old = Site(business_id=lead.id, version=1, slug="nora-hair", status="published", spec={},
                expires_at=utcnow() - timedelta(days=1))
-    new = Site(business_id=lead.id, version=2, slug="lana-hair", spec={"url": "https://demo.test/lana-hair/"},
+    new = Site(business_id=lead.id, version=2, slug="nora-hair", spec={"url": "https://demo.test/nora-hair/"},
                expires_at=utcnow() + timedelta(days=30))
     session.add_all([old, new])
     session.commit()
-    _site_dir(tmp_path, "lana-hair")
+    _site_dir(tmp_path, "nora-hair")
     r2 = FakeR2()
 
-    [r, missing] = publish_sites(session, settings, r2, tmp_path, ["@Lana", "nobody"])
-    assert r.url == "https://demo.test/lana-hair/" and r.files == 2 and missing.error
+    [r, missing] = publish_sites(session, settings, r2, tmp_path, ["@Nora", "nobody"])
+    assert r.url == "https://demo.test/nora-hair/" and r.files == 2 and missing.error
     assert new.status == "published" and new.published_at and old.status == "replaced"
     assert expire_sites(session, settings, r2) == []  # the old row no longer controls the address
 
     new.expires_at = utcnow() - timedelta(minutes=1)
     session.commit()
-    assert expire_sites(session, settings, r2) == ["lana-hair"]
+    assert expire_sites(session, settings, r2) == ["nora-hair"]
     assert r2.objects == {} and new.status == "expired"
     assert {e.kind for e in session.query(Event)} == {"site.published", "site.expired"}
 
 
 def test_publish_refuses_a_site_built_for_another_address(session, tmp_path):
-    lead = Lead(name="Lana Hair", ig_username="lana")
+    lead = Lead(name="Nora Hair", ig_username="nora")
     session.add(lead)
     session.flush()
-    session.add(Site(business_id=lead.id, version=1, slug="lana-hair", spec={"url": ""}))
+    session.add(Site(business_id=lead.id, version=1, slug="nora-hair", spec={"url": ""}))
     session.commit()
-    _site_dir(tmp_path, "lana-hair")
+    _site_dir(tmp_path, "nora-hair")
     r2 = FakeR2()
-    [r] = publish_sites(session, Settings(site_base_url="https://demo.test"), r2, tmp_path, ["lana"])
+    [r] = publish_sites(session, Settings(site_base_url="https://demo.test"), r2, tmp_path, ["nora"])
     assert "rebuild" in r.error and r2.objects == {}
 
 

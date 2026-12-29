@@ -1,12 +1,12 @@
 {
   "weights": {
     "palette": {
-      "porcelain": 3,
-      "blush": 3,
-      "paper": 2,
       "sage": 3,
-      "noir": 1,
-      "midnight": 0
+      "porcelain": 3,
+      "blush": 2,
+      "apricot": 2,
+      "lilac": 2,
+      "cocoa": 2
     },
     "voice": {
       "editorial": 3,
@@ -25,12 +25,34 @@
     "en": {
       "category": "Beauty studio",
       "services.title": "Treatments",
-      "gallery.title": "Recent work"
+      "gallery.title": "Recent work",
+      "hero.form": "Make time for yourself. Choose a treatment, find a day and send your request whenever it suits you.",
+      "hero.url": "Make time for yourself. See the treatments and book online whenever it suits you."
     },
     "da": {
       "category": "Skønhedssalon",
       "services.title": "Behandlinger",
-      "gallery.title": "Seneste arbejde"
+      "gallery.title": "Seneste arbejde",
+      "hero.form": "Tag dig tid til dig selv. Vælg en behandling, find en dag, og send din forespørgsel, når det passer dig.",
+      "hero.url": "Tag dig tid til dig selv. Se behandlingerne, og book online, når det passer dig."
     }
+  },
+  "examples": {
+    "en": [
+      "Classic facial",
+      "Deep cleanse",
+      "Brow shape and tint",
+      "Lash lift",
+      "Waxing",
+      "Massage"
+    ],
+    "da": [
+      "Klassisk ansigtsbehandling",
+      "Dybderens",
+      "Ret og farve af bryn",
+      "Lash lift",
+      "Voks",
+      "Massage"
+    ]
   }
 }

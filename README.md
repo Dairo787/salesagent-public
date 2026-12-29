@@ -105,14 +105,15 @@ checked by the same rules (named services only, every number from the business's
 Settings in `.env`:
 
 - `ANTHROPIC_API_KEY`: only for `--ai` (about $0.10 per site with Claude Opus 5.5). `AI_MONTHLY_CAP` (default 300) stops it there.
-- `SITE_BASE_URL`: the public address demos are published at. Link previews (the picture and title Instagram shows under a link) only work with it. Demo addresses are readable, e.g. `/lana-hair/`: random codes look like spam, and demos only hold public information.
+- `SITE_BASE_URL`: the public address demos are published at. Link previews (the picture and title Instagram shows under a link) only work with it. Demo addresses are readable, e.g. `/nora-hair/`: random codes look like spam, and demos only hold public information.
 
 Putting demos online (after the one-time Cloudflare setup in `worker/README.md`):
 
 ```bash
 uv sync --extra publish                     # once: the R2 upload client
-uv run salesagent site-leads lana.hair      # build with SITE_BASE_URL set
-uv run salesagent site-publish lana.hair    # -> https://<domain>/lana-hair/
+uv run salesagent site-leads nora.hair      # build with SITE_BASE_URL set
+uv run salesagent site-publish nora.hair    # -> https://<domain>/nora-hair/
+uv run salesagent site-restyle              # give demos already online the current design
 uv run salesagent site-expire               # take down demos older than DEMO_DAYS (the daily job runs this)
 ```
 - `DEMO_DAYS`: how long a demo stays up (default 30).
