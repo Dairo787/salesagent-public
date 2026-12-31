@@ -53,7 +53,7 @@ INDUSTRY_WORDS = {
     "nails": "negl nail manicure pedicure shellac gel biab acryl polygel neglekunst",
     "lashes_brows": "vipper vippe lash bryn brow lamination",
     "hair": "hair frisor balayage highlights blowout haircut keratin ombre hairstyl hairsalon klipning",
-    "barber": "barber fade skaeg beard shave herreklip",
+    "barber": "barber fade skaeg beard shave herreklip herrefris",
     "beauty": "skonhed kosmetolog hudpleje skincare facial ansigtsbehandling hud skin peeling microneedling makeup",
 }
 MIXED_SHARE = 0.4  # second industry this strong compared with the first: the studio does both
@@ -86,6 +86,8 @@ class Sources:
     bio: str = ""
     captions: list[str] = field(default_factory=list)
     facts: dict[str, Any] = field(default_factory=dict)  # address, rating, hours ... from Google
+    full_name: str = ""  # as on Google: the short name can lose the trade ("Nora Hair | Makeup | Lashes")
+    google_type: str = ""  # Google's own type of business ("barber_shop"); industry is only what we searched for
 
     def text(self) -> str:
         return "\n".join([self.name, self.bio, *self.captions, json.dumps(self.facts, ensure_ascii=False)])
@@ -181,22 +183,39 @@ def format_rating(value: Any, lang: str) -> str:
 
 
 def detect_industry(src: Sources) -> str:
-    """The trade in the name ("Nora Hair"), else the most mentioned in bio (counts triple) and captions."""
-    named = [ind for ind, words in INDUSTRY_WORDS.items()
-             if re.search(rf"(?<![a-z0-9])({'|'.join(map(re.escape, words.split()))})", fold(src.name))]
-    if len(named) == 1 and {named[0], src.industry} != {"hair", "barber"}:
-        return named[0]
-    text = " ".join([fold(src.bio)] * 3 + [fold(" ".join(src.captions))])
+    """The trade in the name ("Nora Hair"), else the most mentioned in bio (counts triple) and captions.
+
+    Hair and barber count as one trade first; _hair_or_barber then tells them apart.
+    """
+    named = {ind for ind, words in INDUSTRY_WORDS.items()
+             if re.search(rf"(?<![a-z0-9])({'|'.join(map(re.escape, words.split()))})", fold(src.full_name or src.name))}
+    text = " ".join([fold(src.bio)] * 3 + [fold(" ".join(src.captions))]).replace("skin fade", "fade")
     scores = {ind: sum(len(re.findall(rf"(?<![a-z0-9]){re.escape(w)}", text)) for w in words.split())
               for ind, words in INDUSTRY_WORDS.items()}
-    if src.industry in scores:
-        scores[src.industry] += 2  # small prior for the category Google or OSM gave
+    hair = _hair_or_barber(src, named, scores)
+    other = "barber" if hair == "hair" else "hair"
+    if named <= {"hair", "barber"} and (named or src.google_type in ("barber_shop", "hair_salon")):
+        return hair
+    if len(named) == 1:
+        return named.pop()
+    scores[hair] += scores.pop(other)
+    prior = hair if src.industry == other else src.industry
+    if prior in scores:
+        scores[prior] += 2  # small prior for the category Google or OSM gave
     ranked = sorted(scores, key=lambda k: -scores[k])
     best, second = ranked[0], ranked[1]
-    mixed = scores[second] >= MIXED_SHARE * scores[best] > 0 and {best, second} != {"hair", "barber"}
-    if mixed:  # e.g. hair + makeup + lashes: a beauty salon, not one speciality
+    if scores[second] >= MIXED_SHARE * scores[best] > 0:  # e.g. hair + makeup + lashes: a beauty salon, not one speciality
         return "beauty"
-    return best if scores[best] > scores.get(src.industry, 0) else src.industry
+    return best if scores[best] > scores.get(prior, 0) else prior
+
+
+def _hair_or_barber(src: Sources, named: set[str], scores: dict[str, int]) -> str:
+    """A barbershop must never get a women's hair salon page, or the other way round."""
+    if src.google_type == "barber_shop" or (not src.google_type and src.industry == "barber"):
+        return "barber"
+    if named & {"hair", "barber"} == {"barber"}:
+        return "barber"
+    return "barber" if scores["barber"] > scores["hair"] else "hair"
 
 
 def bio_sentence(bio: str) -> str:

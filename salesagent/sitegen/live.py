@@ -24,7 +24,7 @@ from salesagent.sitegen.compose import (
     _headline_size, compose, has_photos, opening_photo, photo_free, pick_headline, site_texts, stock_images,
 )
 from salesagent.sitegen.content import Sources, detect_industry, treatment_name
-from salesagent.sitegen.leads import place_city, short_name
+from salesagent.sitegen.leads import place_city, short_name, trade_clues
 from salesagent.sitegen.publish import remove_site
 from salesagent.sitegen.render import render
 from salesagent.sitegen.spec import Demo, Profile, SiteSpec
@@ -110,16 +110,16 @@ def go_live(session: Session, settings: Settings, s3: Any, handle: str, email: s
     return spec.url
 
 
-def restyle(old: SiteSpec, address: str = "", used: Optional[Counter] = None) -> SiteSpec:
+def restyle(old: SiteSpec, address: str = "", used: Optional[Counter] = None, clues: Optional[dict] = None) -> SiteSpec:
     """The same demo, same facts and link, in today's design. Only for demos with stock photos.
 
     `address` is the salon's Google address: it corrects a wrong city and is never shown.
+    `clues` (trade_clues) are what the business says about itself: they correct a wrong trade.
     """
     b = old.business
     city = place_city(b.city, address)
     b = b.model_copy(update={"city": city, "name": short_name(b.name, city)})
-    trade = detect_industry(Sources(name=b.name, industry=b.industry, lang=b.lang, city=b.city, seed="", bio="",
-                                    captions=[], facts={}))
+    trade = detect_industry(Sources(name=b.name, industry=b.industry, lang=b.lang, city=b.city, **(clues or {})))
     b = b.model_copy(update={"industry": trade})
     services = [s if s.price else s.model_copy(update={"name": treatment_name(s.name)})
                 for s in old.services if not s.example]
@@ -136,7 +136,7 @@ def restyle_demos(session: Session, settings: Settings, s3: Any) -> int:
         if has_photos(old):
             continue
         lead = session.get(Business, site.business_id)
-        spec = restyle(old, lead.fact("address", "google_places") or "", used)
+        spec = restyle(old, lead.fact("address", "google_places") or "", used, trade_clues(session, lead))
         s3.put_object(Bucket=settings.r2_bucket, Key=f"{site.slug}/index.html", Body=render(spec).encode(),
                       ContentType="text/html; charset=utf-8", CacheControl="public, max-age=300")
         site.spec = spec.model_dump(mode="json")

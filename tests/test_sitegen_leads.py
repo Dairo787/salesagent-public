@@ -283,11 +283,18 @@ def test_demo_without_their_ok_has_no_photos_texts_or_contact(session, tmp_path)
 def test_trade_in_the_name_beats_the_category_google_gave():
     from salesagent.sitegen.content import Sources, detect_industry
 
-    def trade(name, category):
-        return detect_industry(Sources(name=name, industry=category, lang="en", city="", seed="x", bio="", captions=[], facts={}))
+    def trade(name, category, google="", **more):
+        return detect_industry(Sources(name=name, industry=category, lang="en", google_type=google, **more))
 
     assert trade("Nora Hair", "beauty") == "hair"
     assert trade("Nora Hair", "barber") == "barber"  # hair is what barbers do too
     assert trade("Nora Nails & Lashes", "beauty") == "beauty"
     assert trade("Studio Nora", "nails") == "nails"
     assert trade("Nora Skønhedsklinik", "nails") == "beauty"
+    # hair or barber: Google's type, then the name, then what the posts are about
+    assert trade("Nora Barber", "hair", "barber_shop") == "barber"
+    assert trade("Nora Barber", "hair", "hair_salon") == "barber"
+    assert trade("M&N Frisør", "barber", "barber_shop", captions=["#frisør #frisør #hairstyle #barber"]) == "barber"
+    assert trade("Nora", "beauty", "hair_salon", captions=["Skin fade #barberlife #barber #hud"]) == "barber"
+    assert trade("Nora Frisør", "barber", "hair_salon", captions=["Balayage #barber #frisør"]) == "hair"
+    assert trade("Nora Hair", "hair", full_name="Nora Hair | Makeup | Lashes", bio="Hair Makeup Lashes") == "beauty"

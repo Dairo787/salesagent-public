@@ -176,6 +176,16 @@ def photos_allowed(lead: Lead) -> bool:
     return lead.fact("photo_ok") is not None or lead.fact("demo_request", "form") is not None
 
 
+def trade_clues(session: Session, lead: Lead) -> dict[str, Any]:
+    """Everything stored that says what the business does, as Sources fields (see detect_industry)."""
+    return {
+        "full_name": lead.fact("name", "google_places") or lead.name or "",
+        "google_type": _google(session, lead).get("primaryType") or "",
+        "bio": (lead.fact("ig_profile") or {}).get("biography") or "",
+        "captions": [p.caption for p in photos_from_media(lead.fact("ig_media") or []) if p.caption],
+    }
+
+
 def build_lead_site(
     session: Session, lead: Lead, settings: Settings, http: httpx.Client, out_dir: Path, ai_client=None,
 ) -> LeadSite:
@@ -207,8 +217,7 @@ def build_lead_site(
 
     src = Sources(
         name=shown, industry=industry, lang=lang, city=city, seed=lead.ig_username or name,
-        bio=ig.get("biography") or "",
-        captions=[p.caption for p in photos_from_media(lead.fact("ig_media") or []) if p.caption],
+        **trade_clues(session, lead),
         facts={k: v for k, v in {
             "address": address,
             "phone": lead.phone,
