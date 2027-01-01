@@ -50,4 +50,10 @@ assert.equal((await get("/en/privacy/")).status, 404);
 r = await get("/en/privacy/", {}, { ...env, LEGAL_NAME: "Salon & Side", POSTAL_ADDRESS: "Example Street 1" });
 const text = await r.text(); assert.ok(text.includes("Salon &#38; Side") && text.includes("Example Street 1") && !text.includes("{{"));
 assert.equal((await get("/en/")).status, 200); assert.equal((await get("/")).status, 200);
+// a booking request: the chosen barber is in the owner's email, and only when there is one
+store.set("owners/harbour.json", '{"email":"o@example.com","lang":"en"}');
+const sent = [], mailEnv = { ...env, EMAIL: { send: async (m) => void sent.push(m.text) } };
+const ask = (more) => get("/book/harbour", { method: "POST", body: new URLSearchParams({ service: "Skin fade", date: "2027-02-01", time: "10:00", name: "Jo", phone: "12345678", ...more }) }, mailEnv);
+assert.equal((await ask({ barber: "Ali\nBcc: x" })).status, 204); assert.match(sent[0], /^Barber: Ali Bcc: x$/m);
+assert.equal((await ask({})).status, 204); assert.ok(!sent[1].includes("Barber"));
 console.log("worker ok");

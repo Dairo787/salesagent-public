@@ -1,0 +1,37 @@
+{
+  "name": "barber",
+  "about": "Black barbershop look: each palette is black, a warm metal or bright accent, and one deep colour for the booking block and the barber pole.",
+  "palettes": {
+    "brass": {"scheme": "dark", "bg": "#0B0A09", "surface": "#171411", "ink": "#F5EFE3", "muted": "#ABA190", "accent": "#E3AE4B", "deep": "#5E141D", "pop": "#E8B85C", "img_filter": "saturate(.85) contrast(1.06)"},
+    "bottle": {"scheme": "dark", "bg": "#080B0A", "surface": "#111815", "ink": "#F0F3EA", "muted": "#9CA89F", "accent": "#DDBB6A", "deep": "#0D3A2D", "pop": "#E3C478", "img_filter": "saturate(.85) contrast(1.06)"},
+    "pole": {"scheme": "dark", "bg": "#09090C", "surface": "#14151C", "ink": "#F4F4F1", "muted": "#A0A3AE", "accent": "#FF6A55", "deep": "#16266E", "pop": "#FF8A78", "img_filter": "saturate(.8) contrast(1.06)"},
+    "copper": {"scheme": "dark", "bg": "#0B0908", "surface": "#181311", "ink": "#F6EDE6", "muted": "#AC9F96", "accent": "#EA9763", "deep": "#123F49", "pop": "#F0A679", "img_filter": "saturate(.85) contrast(1.06)"},
+    "chrome": {"scheme": "dark", "bg": "#0A0B0C", "surface": "#15171A", "ink": "#F2F4F5", "muted": "#A0A6AC", "accent": "#C9D6DF", "deep": "#7A1519", "pop": "#DCE6ED", "img_filter": "saturate(.55) contrast(1.1)"}
+  },
+  "voices": {
+    "sign": {"fonts": "league-gothic:400|barlow:400,500,600,700", "display": "'League Gothic', 'Arial Narrow', Impact, sans-serif", "body": "'Barlow', system-ui, sans-serif", "weight": 400, "tracking": "0.005em", "case": "uppercase", "leading": 1.0, "scale": 1.5, "em": "normal"},
+    "slab": {"fonts": "alfa-slab-one:400|barlow:400,500,600,700", "display": "'Alfa Slab One', 'Rockwell', Georgia, serif", "body": "'Barlow', system-ui, sans-serif", "weight": 400, "tracking": "0", "case": "none", "leading": 1.02, "scale": 0.8, "em": "normal"},
+    "block": {"fonts": "dela-gothic-one:400|barlow:400,500,600,700", "display": "'Dela Gothic One', 'Arial Black', Impact, sans-serif", "body": "'Barlow', system-ui, sans-serif", "weight": 400, "tracking": "-0.02em", "case": "none", "leading": 1.04, "scale": 0.74, "em": "normal"}
+  },
+  "shapes": {
+    "sharp": {"radius": "0px", "radius_btn": "0px", "arch": "0"},
+    "eased": {"radius": "6px", "radius_btn": "6px", "arch": "0"}
+  },
+  "weights": {
+    "palette": {"brass": 3, "bottle": 2, "pole": 2, "copper": 2, "chrome": 2},
+    "voice": {"sign": 4, "slab": 2, "block": 2},
+    "shape": {"sharp": 2, "eased": 1},
+    "hero": {"cover": 3, "split": 5, "type": 1},
+    "gallery": {"grid": 1, "strip": 2, "feature": 4, "duo": 1},
+    "arrangement": {"story": 3, "work": 2, "menu": 2},
+    "heads": {"left": 1},
+    "index": {"none": 1},
+    "cta_tone": {"deep": 1},
+    "ticker": {"off": 1}
+  },
+  "arrangements": {
+    "story": ["hero", "intro", "services", "team", "gallery", "cta", "about", "reviews", "visit"],
+    "work": ["hero", "gallery", "intro", "services", "team", "cta", "about", "reviews", "visit"],
+    "menu": ["hero", "services", "intro", "team", "cta", "gallery", "about", "reviews", "visit"]
+  }
+}

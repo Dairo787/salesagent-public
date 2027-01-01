@@ -14,12 +14,12 @@ from urllib.parse import quote_plus
 from jinja2 import Environment, FileSystemLoader, StrictUndefined
 from markupsafe import Markup
 
-from salesagent.sitegen.compose import DS, STOCK, load_industry, load_json, rating_helps, resolve_colors
+from salesagent.sitegen.compose import DS, STOCK, TEAM, load_industry, load_json, rating_helps, resolve_colors
 from salesagent.sitegen.spec import Image, SiteSpec
 
 SRCSET_WIDTHS = (480, 800, 1200, 1600, 2000)
-HEADED = {"services", "gallery", "about", "visit"}  # sections that show a numbered heading
-NAV = ("services", "gallery", "about", "visit")
+HEADED = {"services", "team", "gallery", "about", "visit"}  # sections that show a numbered heading
+NAV = ("services", "team", "gallery", "about", "visit")
 ROMAN = ["I", "II", "III", "IV", "V", "VI", "VII", "VIII"]
 
 
@@ -116,7 +116,8 @@ def render(spec: SiteSpec) -> str:
     types = list(dict.fromkeys(s.type for s in spec.sections))
     css = "\n".join(
         (DS / rel).read_text(encoding="utf-8")
-        for rel in ["base.css", *[f"sections/{x}.css" for x in types]]
+        for rel in ["base.css", *[f"sections/{x}.css" for x in types], f"themes/{spec.design.theme}.css"]
+        if (DS / rel).exists()
     )
     stock = any(i.source == STOCK for i in spec.images)
     present = {s.type for s in spec.sections}
@@ -127,6 +128,7 @@ def render(spec: SiteSpec) -> str:
         c={**resolve_colors(th["palettes"][spec.design.palette]), **spec.design.colors},  # older specs lack newer roles
         rated=rating_helps(b),
         stock=stock,
+        team_names=(spec.team or [t("team.example", n=n + 1) for n in range(TEAM)]) if "team" in present else [],
         # "Recent work" would claim the example photos as theirs
         gallery_title=t("gallery.stock" if stock else "gallery.title"),
         star_fill=star_fill(b.rating),

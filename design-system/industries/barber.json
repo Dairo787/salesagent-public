@@ -1,26 +1,5 @@
 {
-  "weights": {
-    "palette": {
-      "racing": 3,
-      "noir": 3,
-      "midnight": 2,
-      "brick": 3,
-      "ocean": 1,
-      "paper": 1
-    },
-    "voice": {
-      "press": 4,
-      "modern": 3,
-      "editorial": 1,
-      "couture": 1,
-      "salon": 0
-    },
-    "shape": {
-      "sharp": 4,
-      "soft": 1,
-      "arch": 0
-    }
-  },
+  "theme": "barber",
   "vocab": {
     "en": {
       "category": "Barbershop",
@@ -39,20 +18,20 @@
   },
   "examples": {
     "en": [
-      "Haircut",
-      "Skin fade",
-      "Beard trim",
-      "Haircut and beard",
-      "Hot towel shave",
-      "Kids' cut"
+      "Haircut | Scissors or clippers, washed and styled",
+      "Skin fade | Taken down to the skin and blended by hand",
+      "Beard trim | Shaped, lined up and finished with oil",
+      "Haircut and beard | The full tidy-up in one visit",
+      "Hot towel shave | Warm towels, lather and a straight razor",
+      "Kids' cut | For the younger ones"
     ],
     "da": [
-      "Herreklip",
-      "Skin fade",
-      "Skægtrim",
-      "Klip og skæg",
-      "Barbering med varmt håndklæde",
-      "Børneklip"
+      "Herreklip | Saks eller maskine, vask og styling",
+      "Skin fade | Helt ned til huden med en glidende overgang",
+      "Skægtrim | Formet, skarpe linjer og skægolie",
+      "Klip og skæg | Det hele i ét besøg",
+      "Barbering med varmt håndklæde | Varme håndklæder, skum og barberkniv",
+      "Børneklip | Til de yngste"
     ]
   }
 }

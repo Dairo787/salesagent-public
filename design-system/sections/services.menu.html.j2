@@ -2,12 +2,13 @@
 {% set groups = spec.services|grouped %}
 {% set form = spec.action and spec.action.kind == "form" %}
 {% set demo = spec.mode == "demo" and not spec.sample %}
+{% set one_tag = d.theme == "barber" and spec.services|rejectattr("example")|list|length == 0 %}{# all rows are examples: say it once, by the heading #}
 {% set side = spec.image(s.props.get("image", "")) %}
 {% set unpriced = spec.services|rejectattr("price")|list|length == spec.services|length %}
 <section class="sec services" id="services">
   <div class="wrap services__in{% if side %} services__in--side{% endif %}">
     <div class="services__lead">
-      {{ m.head(i, t("services.title")) }}
+      {{ m.head(i, t("services.title"), t("services.example") if one_tag else "") }}
       {% if side %}<figure class="frame frame--arch services__photo" data-reveal>{{ m.img(side, "(min-width: 900px) 34vw, 90vw") }}</figure>{% endif %}
     </div>
     <div class="menu">
@@ -19,7 +20,7 @@
           <li class="menu__item">
             <div class="menu__what">
               <p class="menu__name display">{{ sv.name }}</p>
-              {% if sv.example %}<span class="tag">{{ t("services.example") }}</span>{% endif %}
+              {% if sv.example and not one_tag %}<span class="tag">{{ t("services.example") }}</span>{% endif %}
               {% if sv.description or sv.duration %}<p class="menu__desc">{{ sv.description }}{% if sv.description and sv.duration %} · {% endif %}{{ sv.duration }}</p>{% endif %}
             </div>
             {% if sv.price %}<span class="menu__price">{{ sv.price }}</span>{% elif demo %}<span class="menu__todo">{{ t("services.your_price") }}</span>{% endif %}
@@ -29,7 +30,7 @@
         </ul>
       </div>
       {% endfor %}
-      {% if spec.services|selectattr("example")|list %}<p class="note">{{ t("services.example_note") }}</p>
+      {% if spec.services|selectattr("example")|list %}<p class="note">{{ t("services.example_all" if one_tag else "services.example_note") }}</p>
       {% elif unpriced and not demo and spec.alt_action or unpriced and not demo and spec.action %}<p class="note"><a class="link" href="{{ (spec.alt_action or spec.action).href }}" rel="noopener">{{ t("services.no_prices") }}{{ m.arrow() }}</a></p>{% endif %}
     </div>
   </div>

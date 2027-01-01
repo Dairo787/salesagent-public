@@ -1,0 +1,16 @@
+/* team: a short row per barber on phones, tall cards on wider screens */
+.team__row{display:grid;gap:.75rem}
+.mate{display:grid;grid-template-columns:7.5rem minmax(0,1fr);align-items:center;gap:1.1rem;background:var(--surface);border-radius:var(--r);overflow:hidden}
+.mate__photo{border-radius:0;height:9.5rem;display:grid;place-items:center}
+.mate__photo .display{font-size:calc(4rem * var(--scale));color:var(--accent)}
+.mate__text{display:grid;justify-items:start;gap:.45rem;padding:.75rem 1rem .75rem 0}
+.mate__name{font-size:var(--fs-h3)}
+.mate__todo{color:var(--muted);font-size:.92rem;line-height:1.4}
+.mate .menu__book{display:inline-flex;align-items:center;min-height:2.75rem}
+@media (min-width:760px){
+  .team__row{grid-template-columns:repeat(auto-fit,minmax(13rem,1fr));gap:var(--g)}
+  .mate{grid-template-columns:minmax(0,1fr);align-content:start;gap:0}
+  .mate__photo{height:auto;aspect-ratio:4/5}
+  .mate__text{padding:1.25rem 1.35rem 1.5rem}
+  .mate__name{font-size:calc(1.9rem * var(--scale))}
+}

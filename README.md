@@ -66,6 +66,7 @@ That builds the five fictional sample businesses into `out/sites/<name>/index.ht
 - `salesagent/sitegen/render.py`: turns a `SiteSpec` into one HTML file.
 - `design-system/`: everything visual, as data and templates.
   - `themes/atelier.json`: palettes, type pairings, shapes and how often each is picked.
+  - `themes/barber.json` and `themes/barber.css`: the black barbershop look. An industry file picks a theme with `"theme"`; the default is `atelier`.
   - `industries/*.json`: per-industry preferences and words ("Treatments", "Cuts & shaves").
   - `i18n/*.json`: interface text per language (English and Danish so far).
   - `sections/`: one template and one stylesheet per section.

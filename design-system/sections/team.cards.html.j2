@@ -1,0 +1,21 @@
+{% import "_macros.html.j2" as m with context %}
+{% set example = not spec.team %}
+{% set form = spec.action and spec.action.kind == "form" %}
+<section class="sec team" id="team">
+  <div class="wrap">
+    {{ m.head(i, t("team.title"), t("services.example") if example else "") }}
+    <ul class="team__row">
+      {% for name in team_names %}
+      {% set photo = spec.image(s.props.images[loop.index0]) if s.props.images|length > loop.index0 else none %}
+      <li class="mate" data-reveal style="--d:{{ loop.index0 * 90 }}ms">
+        <figure class="frame mate__photo">{% if photo %}{{ m.img(photo, "(min-width: 900px) 30vw, 40vw") }}{% else %}<span class="display" aria-hidden="true">{{ name[:1] }}</span>{% endif %}</figure>
+        <div class="mate__text">
+          <h3 class="mate__name display">{{ name }}</h3>
+          {% if example %}<p class="mate__todo">{{ t("team.todo") }}</p>{% endif %}
+          {% if spec.action %}<a class="menu__book" href="{{ spec.action.href }}" rel="noopener"{% if form %} data-barber="{{ name }}"{% endif %} aria-label="{{ t('services.book') }}: {{ name }}">{{ t("services.book") }}</a>{% endif %}
+        </div>
+      </li>
+      {% endfor %}
+    </ul>
+  </div>
+</section>

@@ -35,7 +35,7 @@
 <div class="stage">
 <header class="nav">
   <div class="wrap nav__in">
-    <a class="nav__brand display" href="#top">{{ b.name }}</a>
+    <a class="nav__brand display" href="#top"><span>{{ b.name }}</span></a>
     {% if nav %}
     <nav class="nav__links" aria-label="{{ b.name }}">
       {% for x in nav %}<a href="#{{ x }}">{{ m.nav_name(x) }}</a>{% endfor %}
@@ -65,6 +65,7 @@
         <ul>
           {% if spec.action and spec.action.kind in ("form", "url") %}<li>{{ m.tick() }}{{ t("included." ~ spec.action.kind) }}</li>{% endif %}
           {% if spec.hours and spec.action and spec.action.kind == "form" %}<li>{{ m.tick() }}{{ t("included.hours") }}</li>{% endif %}
+          {% if team_names and spec.action and spec.action.kind == "form" %}<li>{{ m.tick() }}{{ t("included.team") }}</li>{% endif %}
           <li>{{ m.tick() }}{{ t("included.phone") }}</li>
           <li>{{ m.tick() }}{{ t("included.google") }}</li>
         </ul>
@@ -72,7 +73,7 @@
       <div>
         <h3>{{ t("included.next") }}</h3>
         <ul>
-          {% for x in (["photos"] if stock else []) + ["menu"] + ([] if b.address else ["contact"]) + ["domain", "changes"] %}<li><span class="plus" aria-hidden="true">+</span>{{ t("included." ~ x) }}</li>{% endfor %}
+          {% for x in (["photos"] if stock else []) + ["menu"] + (["barbers"] if team_names else []) + ([] if b.address else ["contact"]) + ["domain", "changes"] %}<li><span class="plus" aria-hidden="true">+</span>{{ t("included." ~ x) }}</li>{% endfor %}
         </ul>
       </div>
     </div>

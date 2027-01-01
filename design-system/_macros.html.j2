@@ -15,10 +15,11 @@
 <img src="{{ image.src }}"{% if image|srcset %} srcset="{{ image|srcset }}" sizes="{{ sizes }}"{% endif %}{% if image.w and image.h %} width="{{ image.w }}" height="{{ image.h }}"{% endif %} alt="{{ image.alt or b.name }}" style="object-position:{{ (image.focal[0] * 100)|round|int }}% {{ (image.focal[1] * 100)|round|int }}%"{% if eager %} fetchpriority="high"{% else %} loading="lazy" decoding="async"{% endif %}>
 {%- endmacro %}
 
-{% macro head(i, title) -%}
+{% macro head(i, title, tag="") -%}
 <header class="head" data-reveal>
   {% if numbers.get(i) %}<span class="head__idx label" aria-hidden="true">{{ numbers[i] }}</span>{% endif %}
   <h2 class="head__title display">{{ title }}</h2>
+  {% if tag %}<span class="tag">{{ tag }}</span>{% endif %}
 </header>
 {%- endmacro %}
 
@@ -27,7 +28,7 @@
 {%- endmacro %}
 
 {% macro nav_name(x) -%}
-{{ gallery_title if x == "gallery" else t("services.title") if x == "services" else t("nav." ~ x) }}
+{{ gallery_title if x == "gallery" else t("services.title") if x == "services" else t("team.nav") if x == "team" else t("nav." ~ x) }}
 {%- endmacro %}
 
 {% macro place() -%}
@@ -42,6 +43,7 @@
 {% macro hero_text(s) -%}
 {% set is_name = s.props.headline == b.name %}
 <div class="hero__text">
+  {% if d.theme == "barber" %}<span class="pole" aria-hidden="true"></span>{% endif %}
   <p class="label hero__label">{% if not is_name %}{{ b.name }} · {% endif %}{{ place() }}{% if b.founded %} · {{ t("est", year=b.founded) }}{% endif %}</p>
   <h1 class="hero__title display" data-size="{{ s.props.size }}" style="--fit:{{ fit(s.props.headline) }}vw">{{ s.props.headline }}</h1>
   <p class="hero__sub">{% if is_name and spec.texts.tagline %}{{ spec.texts.tagline }}{% elif spec.action and spec.action.kind in ("form", "url") %}{{ t("hero." ~ spec.action.kind) }}{% else %}{{ t("hero.contact") }}{% endif %}</p>

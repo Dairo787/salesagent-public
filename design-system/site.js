@@ -25,7 +25,7 @@
   function press(list,on){list.forEach(function(b){b.setAttribute('aria-pressed',b===on)})}
 
   var rib=$('.ribbon');
-  if(rib){var size=function(){h.style.setProperty('--rib',rib.offsetHeight+'px')};size();addEventListener('resize',size)}
+  if(rib){var size=function(){h.style.setProperty('--rib',rib.offsetHeight+'px')};size();addEventListener('resize',size);if(d.fonts)d.fonts.ready.then(size)} /* the font can change how many lines it takes */
   if(!holiday(now))all('[data-today]').forEach(function(e){
     var o=JSON.parse(e.dataset.today)[keys[now.getDay()]];
     e.textContent=o?e.dataset.open+' '+o[0]+'–'+o[1]:e.dataset.closed;e.hidden=false;
@@ -43,9 +43,9 @@
       var x=new Date(now.getFullYear(),now.getMonth(),now.getDate()+i),b=dayButton(x,known?slots(x,hours).length>0:i>0&&!holiday(x));
       days.push(b);row.appendChild(b);
     }
-    function service(){var s=f.elements.service;return s?s.value:''}
+    function chosen(k){var s=f.elements[k];return s?s.value:''}
     function show(){
-      var bits=[service(),date.value&&fmt(new Date(date.value+'T12:00'),{weekday:'long',day:'numeric',month:'long'}),picked].filter(Boolean);
+      var bits=[chosen('service'),chosen('barber'),date.value&&fmt(new Date(date.value+'T12:00'),{weekday:'long',day:'numeric',month:'long'}),picked].filter(Boolean);
       sum.textContent=bits.join(' · ');sum.hidden=!date.value;
     }
     function times(){
@@ -66,9 +66,9 @@
     f.addEventListener('change',show);times();
 
     /* shortcuts from the rest of the page into the form */
-    all('[data-service]').forEach(function(a){a.addEventListener('click',function(){
-      var s=f.elements.service;if(s){s.value=a.dataset.service;show()}
-    })});
+    ['service','barber'].forEach(function(k){all('[data-'+k+']').forEach(function(a){a.addEventListener('click',function(){
+      var s=f.elements[k];if(s){s.value=a.dataset[k];show()}
+    })})});
     var q=$('[data-quick]');if(q){
       var open=days.filter(function(b){return !b.disabled}).slice(0,4),wrap=$('.quick__days',q);
       open.forEach(function(b){
@@ -88,7 +88,7 @@
     function mail(){
       var card=el('div','mail'),dl=el('dl');card.appendChild(el('p','mail__subject',f.dataset.subject));
       var labels=JSON.parse(f.dataset.labels);
-      [service(),fmt(new Date(date.value+'T12:00'),{weekday:'long',day:'numeric',month:'long'}),picked,f.elements.name.value,f.elements.phone.value,f.elements.note.value].forEach(function(v,k){
+      [chosen('service'),fmt(new Date(date.value+'T12:00'),{weekday:'long',day:'numeric',month:'long'}),picked,f.elements.name.value,f.elements.phone.value,f.elements.note.value,chosen('barber')].forEach(function(v,k){
         if(v){dl.appendChild(el('dt','',labels[k]));dl.appendChild(el('dd','',v))}
       });
       card.appendChild(dl);msg.appendChild(el('p','mail__cap',f.dataset.mail));msg.appendChild(card);

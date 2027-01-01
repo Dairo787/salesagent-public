@@ -13,7 +13,7 @@
       <p class="cta__alt">{{ t("form.or") }}<br><a class="link" href="{{ spec.alt_action.href }}" rel="noopener">{{ t("book." ~ spec.alt_action.kind) }}{{ m.arrow() }}</a></p>
       {% endif %}
     </div>
-    <form class="book on-base" data-reveal method="post"{% if preview %} data-preview{% else %} action="{{ spec.booking_endpoint }}"{% endif %} data-hours="{{ spec.hours|open_hours }}" data-closed="{{ t('form.closed') }}" data-sent="{{ t('form.sent', name=b.name) }}" data-preview-sent="{{ t('form.demo_sent') }}" data-error="{{ t('form.error') }}" data-pick-day="{{ t('form.pick_day') }}" data-pick-time="{{ t('form.pick_time') }}"{% if preview %} data-mail="{{ t('mail.title') }}" data-subject="{{ t('mail.subject') }}" data-labels="{{ [t('form.service'), t('form.date'), t('form.time'), t('form.name'), t('form.phone'), t('mail.note')]|tojson|forceescape }}"{% endif %}>
+    <form class="book on-base" data-reveal method="post"{% if preview %} data-preview{% else %} action="{{ spec.booking_endpoint }}"{% endif %} data-hours="{{ spec.hours|open_hours }}" data-closed="{{ t('form.closed') }}" data-sent="{{ t('form.sent', name=b.name) }}" data-preview-sent="{{ t('form.demo_sent') }}" data-error="{{ t('form.error') }}" data-pick-day="{{ t('form.pick_day') }}" data-pick-time="{{ t('form.pick_time') }}"{% if preview %} data-mail="{{ t('mail.title') }}" data-subject="{{ t('mail.subject') }}" data-labels="{{ [t('form.service'), t('form.date'), t('form.time'), t('form.name'), t('form.phone'), t('mail.note'), t('form.barber')]|tojson|forceescape }}"{% endif %}>
       {% if spec.services %}
       <fieldset class="step">
         <legend>{{ t("form.step.service") }}</legend>
@@ -30,6 +30,15 @@
           </select>
         </label>
         {% endif %}
+      </fieldset>
+      {% endif %}
+      {% if team_names %}
+      <fieldset class="step">
+        <legend>{{ t("form.step.barber") }}</legend>
+        <div class="chips">
+          <label class="chip"><input type="radio" name="barber" value="" checked><span>{{ t("form.barber_any") }}</span></label>
+          {% for x in team_names %}<label class="chip"><input type="radio" name="barber" value="{{ x }}"><span>{{ x }}</span></label>{% endfor %}
+        </div>
       </fieldset>
       {% endif %}
       <fieldset class="step">

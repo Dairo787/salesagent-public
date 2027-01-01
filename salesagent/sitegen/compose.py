@@ -30,6 +30,7 @@ MIN_QUALITY = 0.4
 MAX_GALLERY = 8
 GRID_COUNTS = (8, 6, 4)
 MENU_ROWS = 6
+TEAM = 3  # example barbers in a demo
 MIN_RATING, MIN_REVIEWS = 4.3, 5  # below this a rating does not help the salon: leave it out
 
 
@@ -135,11 +136,11 @@ def rating_helps(b: Business) -> bool:
 
 
 def with_examples(services: list[Service], industry: str, lang: str) -> list[Service]:
-    """Fill a short menu up to MENU_ROWS with usual treatments for the trade, each marked as an example."""
+    """Fill a short menu up to MENU_ROWS with usual treatments for the trade ("name | what it is"), marked as examples."""
     names = load_industry(industry).get("examples", {})
     known = {w for s in services for w in re.findall(r"\w{4,}", s.name.lower())}
-    extra = [n for n in names.get(lang) or names.get("en", []) if not known & set(re.findall(r"\w{4,}", n.lower()))]
-    return services + [Service(name=n, example=True) for n in extra[: max(0, MENU_ROWS - len(services))]]
+    extra = [n for n in names.get(lang) or names.get("en", []) if not known & set(re.findall(r"\w{4,}", n.split(" | ")[0].lower()))]
+    return services + [Service(name=n, description=d, example=True) for n, _, d in (x.partition(" | ") for x in extra[: max(0, MENU_ROWS - len(services))])]
 
 
 def slugify(text: str) -> str:
@@ -198,12 +199,13 @@ def site_texts(texts):
 
 def compose(
     profile: Profile,
-    theme: str = "atelier",
+    theme: str = "",
     mode: str = "demo",
     demo: Optional[Demo] = None,
     booking_endpoint: str = "",
 ) -> SiteSpec:
     b = profile.business
+    theme = theme or load_industry(b.industry).get("theme", "atelier")  # a trade can have a look of its own
     th = load_json(f"themes/{theme}.json")
     ind = load_industry(b.industry).get("weights", {})
     seed = (b.handle or b.name).lower()
@@ -262,6 +264,11 @@ def compose(
         )
         if about_img:
             used.add(about_img.id)
+
+    faces = []  # example barbers: stock photos only, an owner's own photo is not a portrait we can name
+    if mode == "demo" and not profile.team and any("team" in a for a in th["arrangements"].values()):
+        faces = [i for i in pool if i.kind == "person" and i.source == STOCK and i.id not in used][:TEAM]
+        used.update(i.id for i in faces)
 
     free = [i for i in pool if i.id not in used]
     side = next((i for i in free if i.ratio < 1), None) if len(free) >= 6 else None  # photo beside the price list
@@ -331,6 +338,9 @@ def compose(
         "services": Section(type="services", variant=services, props={"image": side.id} if side else {})
         if services
         else None,
+        "team": Section(type="team", variant="cards", props={"images": [i.id for i in faces]})
+        if mode == "demo" or profile.team
+        else None,
         "gallery": Section(type="gallery", variant=gallery, props={"images": [i.id for i in gal]})
         if gallery
         else None,
@@ -362,6 +372,7 @@ def compose(
         images=profile.images,
         reviews=reviews,
         hours=profile.hours,
+        team=profile.team,
         action=action,
         alt_action=contact if form else None,
         booking_endpoint=booking_endpoint,
@@ -406,7 +417,7 @@ def stock_images(industry: str, seed: str = "", used: Optional[Counter] = None) 
     return [Image(id=x["id"], src=base.format(x["photo"]) + "800", src_template=base.format(x["photo"]) + "{w}",
                   w=x["w"], h=x["h"], alt=x["alt"], kind=x["kind"], quality=0.95 if x in openers else 0.65, source=STOCK,
                   credit=f"https://unsplash.com/photos/{x['id']}",
-                  focal=(0.5, x.get("y", 0.5)))  # where the face or the hands are, for wide crops
+                  focal=(x.get("x", 0.5), x.get("y", 0.5)))  # where the face or the hands are, for wide crops
             for x in photos]
 
 

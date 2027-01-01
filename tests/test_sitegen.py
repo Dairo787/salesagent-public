@@ -136,7 +136,7 @@ def test_pins_override_the_composer():
 
 
 def test_colours_stay_readable():
-    for name, pal in load_json("themes/atelier.json")["palettes"].items():
+    for name, pal in [x for t in ("atelier", "barber") for x in load_json(f"themes/{t}.json")["palettes"].items()]:
         for accent in ("", "#FFE14D", "#101010", "#F2F2F2", "#3366FF"):
             c = resolve_colors(pal, accent)
             assert contrast(c["accent"], c["bg"]) >= 4.5, (name, accent)
@@ -246,3 +246,32 @@ def test_demo_from_before_the_redesign_still_renders():
     for role in ("deep", "on_deep", "pop", "pop_ink"):
         del spec.design.colors[role]
     assert "--b-deep:#" in render(spec)
+
+
+def _barbershop(**kw):
+    b = Business(name="Harbour Barbers", handle="harbour", industry="barber", lang="en", city="Leeds")
+    return photo_free(compose(Profile(business=b, images=stock_images("barber", "harbour"), **kw)))
+
+
+def test_barbers_get_the_black_look_and_an_example_team():
+    spec = _barbershop()
+    assert spec.design.theme == "barber" and spec.design.colors["scheme"] == "dark"
+    assert _bare().design.theme == "atelier" and "team" not in {s.type for s in _bare().sections}
+    team = next(s for s in spec.sections if s.type == "team").props["images"]
+    shown = [i for s in spec.sections for i in [s.props.get("image", ""), *s.props.get("images", [])] if i]
+    assert len(team) == 3 and len(shown) == len(set(shown))  # no photo twice on a page
+    html = render(spec)
+    assert 'data-barber="Barber 1"' in html and 'name="barber" value="Barber 3"' in html
+    assert "Name, photo and speciality go here" in html and "This is an example menu" in html
+    mixed = render(_barbershop(services=[Service(name="Cut throat shave")])).split("</style>")[-1]
+    assert mixed.count('<span class="tag">Example</span>') == 6  # 5 example rows and the team, never the real service
+
+
+def test_example_barbers_never_go_live():
+    demo = _barbershop()
+    live = live_spec(demo, "https://x/book/h", "https://x/h/")
+    assert "team" not in {s.type for s in live.sections} and 'name="barber"' not in render(live)
+    html = render(live_spec(demo, "https://x/book/h", "https://x/h/", team=["Ali", "Sam"]))
+    assert 'name="barber" value="Ali"' in html and "Barber 1" not in html and "speciality go here" not in html
+    section = html.split('id="team"')[1].split("</section>")[0]
+    assert "<img" not in section  # a stock face is not Ali

@@ -458,6 +458,7 @@ def site_live(
     lang: str = typer.Option("da", help="language of the booking emails: da or en"),
     booking_only: bool = typer.Option(False, "--booking-only", help="sold the booking page alone, not the website"),
     domain: str = typer.Option("", help="the customer's own domain, e.g. polishedbynora.co.uk"),
+    barbers: str = typer.Option("", help="barbershops: first names clients can choose, e.g. \"Ali, Sam, Jo\""),
 ) -> None:
     """A customer paid: publish their demo as the finished site (or the booking page alone), for good."""
     from salesagent.sitegen.live import LiveError, go_live
@@ -470,7 +471,8 @@ def site_live(
         raise typer.Exit(1)
     with session_scope() as s:
         try:
-            url = go_live(s, settings, s3, handle, email, lang, booking_only, domain or None)
+            url = go_live(s, settings, s3, handle, email, lang, booking_only, domain or None,
+                          [n.strip() for n in barbers.split(",") if n.strip()])
         except LiveError as e:
             console.print(f"[red]{e}.[/red]")
             raise typer.Exit(1)

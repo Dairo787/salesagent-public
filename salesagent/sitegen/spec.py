@@ -89,6 +89,7 @@ class Profile(BaseModel):
     images: list[Image] = Field(default_factory=list)
     reviews: list[Review] = Field(default_factory=list)
     hours: list[Hours] = Field(default_factory=list)
+    team: list[str] = Field(default_factory=list)  # first names of the barbers, from the owner
     accent: str = ""  # brand colour as #rrggbb, if known
     # Optional pins that override the composer, e.g. {"palette": "noir", "hero": "cover"}.
     design: dict[str, str] = Field(default_factory=dict)
@@ -136,6 +137,7 @@ class SiteSpec(BaseModel):
     images: list[Image]
     reviews: list[Review]
     hours: list[Hours]
+    team: list[str] = Field(default_factory=list)  # real names; empty in a demo, which shows example barbers
     action: Optional[Action] = None  # the main booking button
     alt_action: Optional[Action] = None  # the business's own channel, shown beside the form
     booking_endpoint: str = ""  # where the live booking form posts; empty = no live form

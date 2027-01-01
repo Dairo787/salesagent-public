@@ -144,7 +144,7 @@ async function booking(request, env, slug) {
   const form = await request.formData().catch(() => null);
   const line = (k, max) => String(form?.get(k) ?? "").replace(/\s+/g, " ").trim().slice(0, max); // one line: no header tricks
   if (!form || line("company", 200)) return reply(204); // honeypot: hidden field only bots fill in
-  const r = { service: line("service", 100), date: line("date", 10), time: line("time", 30), name: line("name", 80),
+  const r = { service: line("service", 100), barber: line("barber", 60), date: line("date", 10), time: line("time", 30), name: line("name", 80),
     phone: line("phone", 30), note: String(form.get("note") ?? "").trim().slice(0, 1000) };
   if (!r.name || !/^[\d +()./-]{6,30}$/.test(r.phone) || !/^\d{4}-\d{2}-\d{2}$/.test(r.date) || !r.time) return reply(400);
 
@@ -158,7 +158,7 @@ async function booking(request, env, slug) {
   const [y, m, d] = r.date.split("-");
   const shown = { ...r, date: owner.lang === "en" ? `${d}/${m}/${y}` : `${d}.${m}.${y}` };
   const rows = [r.service || t.any, shown.date, r.time, r.name, r.phone, r.note || "-"];
-  const text = [t.intro, "", ...t.labels.map((l, i) => `${l}: ${rows[i]}`), "", t.outro(r), "", "Salonside"].join("\n");
+  const text = [t.intro, "", ...t.labels.map((l, i) => `${l}: ${rows[i]}`), ...(r.barber ? [`Barber: ${r.barber}`] : []), "", t.outro(r), "", "Salonside"].join("\n");
   try {
     await env.EMAIL.send({ to: owner.email, from: { email: "booking@salonside.dk", name: "Salonside booking" },
       subject: t.subject(shown), text });

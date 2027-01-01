@@ -29,7 +29,7 @@ from salesagent.sitegen.publish import remove_site
 from salesagent.sitegen.render import render
 from salesagent.sitegen.spec import Demo, Profile, SiteSpec
 
-BOOKING_PAGE = ("hero", "services", "cta", "visit")  # the booking page alone: who, what, book, where
+BOOKING_PAGE = ("hero", "services", "team", "cta", "visit")  # the booking page alone: who, what, book, where
 EMAIL = re.compile(r"[^\s@]+@[^\s@]+\.[^\s@]+")
 SLUG = re.compile(r"[a-z0-9-]{1,60}")
 DOMAIN = re.compile(r"(?=.{4,253}$)([a-z0-9]([a-z0-9-]{0,61}[a-z0-9])?\.)+[a-z]{2,}")
@@ -49,7 +49,8 @@ def save_owner(s3: Any, bucket: str, slug: str, email: str, lang: str) -> None:
                   Body=json.dumps({"email": email, "lang": lang}).encode())
 
 
-def live_spec(spec: SiteSpec, endpoint: str, url: str, booking_only: bool = False) -> SiteSpec:
+def live_spec(spec: SiteSpec, endpoint: str, url: str, booking_only: bool = False,
+              team: Optional[list[str]] = None) -> SiteSpec:
     sections = []
     for s in spec.sections:  # demos built before the headline rule may still say "DM to book"
         if s.type == "hero" and (h := pick_headline(s.props.get("headline", ""), spec.business.name)) != s.props.get("headline"):
@@ -58,10 +59,15 @@ def live_spec(spec: SiteSpec, endpoint: str, url: str, booking_only: bool = Fals
     services = [x for x in spec.services if not x.example]  # example rows are for demos only
     if not services:
         sections = [s for s in sections if s.type != "services"]
+    team = team or spec.team
+    if not team:  # the demo's barbers are examples
+        sections = [s for s in sections if s.type != "team"]
+    elif not spec.team:  # ... and so are their faces
+        sections = [s.model_copy(update={"props": {"images": []}}) if s.type == "team" else s for s in sections]
     if booking_only:
         sections = sorted((s for s in sections if s.type in BOOKING_PAGE), key=lambda s: BOOKING_PAGE.index(s.type))
     return spec.model_copy(update={"mode": "live", "demo": Demo(), "booking_endpoint": endpoint, "url": url,
-                                   "sections": sections, "services": services, "texts": site_texts(spec.texts)})
+                                   "sections": sections, "services": services, "team": team, "texts": site_texts(spec.texts)})
 
 
 def find_lead(session: Session, handle: str) -> Optional[Business]:
@@ -72,7 +78,7 @@ def find_lead(session: Session, handle: str) -> Optional[Business]:
 
 
 def go_live(session: Session, settings: Settings, s3: Any, handle: str, email: str, lang: str,
-            booking_only: bool = False, domain: Optional[str] = None) -> str:
+            booking_only: bool = False, domain: Optional[str] = None, team: Optional[list[str]] = None) -> str:
     """Publish the lead's demo as its finished site (or booking page) and return its address."""
     base = settings.site_base_url.rstrip("/")
     lead = find_lead(session, handle)
@@ -90,10 +96,12 @@ def go_live(session: Session, settings: Settings, s3: Any, handle: str, email: s
     domain = (domain or "").lower().removeprefix("www.").strip("/") or None
     if domain and not DOMAIN.fullmatch(domain):
         raise LiveError(f"not a domain name: {domain}")
+    if team and "team" not in {x.type for x in spec.sections}:
+        raise LiveError("this page has no barber section, so names cannot be shown (an older demo must be rebuilt first)")
     save_owner(s3, settings.r2_bucket, site.slug, email, lang)
 
     spec = live_spec(spec, f"{base}/book/{site.slug}", f"https://{domain}/" if domain else f"{base}/{site.slug}/",
-                     booking_only)
+                     booking_only, team)
     s3.put_object(Bucket=settings.r2_bucket, Key=f"{site.slug}/index.html", Body=render(spec).encode(),
                   ContentType="text/html; charset=utf-8", CacheControl="public, max-age=300")
     s3.put_object(Bucket=settings.r2_bucket, Key=f"live/{site.slug}", Body=b"1")  # the Worker lets search engines in

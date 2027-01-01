@@ -194,3 +194,11 @@ def test_restyle_keeps_link_status_and_date_and_adds_nothing_private(session):
     assert "Aalborg" in page and "Testgade" not in page
     assert restyle_demos(session, SETTINGS, s3) == 1  # running it twice changes nothing more
     assert s3.store[f"{spec.slug}/index.html"].decode() == page
+
+
+def test_barber_names_are_refused_on_a_page_without_a_barber_section(session):
+    lead, _ = _demo(session, "rosa-negle.json")
+    s3 = R2()
+    with pytest.raises(LiveError, match="no barber section"):
+        go_live(session, SETTINGS, s3, lead.ig_username, "o@x.dk", "da", team=["Ali"])
+    assert s3.store == {}  # nothing published
